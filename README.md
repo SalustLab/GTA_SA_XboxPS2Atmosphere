@@ -149,7 +149,7 @@ Coming from v1.0–v1.3? Patch the original `default.xbe` again (restore from `d
 | GTA San Andreas, USA, Rev 0 (original release, title ID 54540082) | Supported since 2026-10-16: same patches, ported address by address; tested in xemu and on real hardware |
 | GTA San Andreas, Europe, Rev 1 (title ID 545400A4) and Rev 0 (original release, title ID 54540086) | Supported since 2026-10-20: same patches, ported address by address, plus P8 (region-free); tested in xemu and on real hardware (NTSC console) |
 | [xbased](https://github.com/crazyriddler/xbased) / [xemu](https://xemu.app) | Tested: boots, loads saves, all patches live |
-| Xbox 360 backward compatibility (RGH + XeFu 1) | Tested on physical RGH Xbox 360 and Xenia Edge + XeFu 1 (v1.4: *Ryder*, *Cleaning the Hood*, *Catalyst*, *Robbing Uncle Sam* pass cleanly) |
+| Xbox 360 backward compatibility | Tested on physical RGH Xbox 360 and Xenia Edge + XeFu 1 (v1.4: *Ryder*, *Cleaning the Hood*, *Catalyst*, *Robbing Uncle Sam* pass cleanly) |
 | Real Xbox, Cerbios + XBMC4Gamers (game folder on the HDD) | Tested with v1.0, v1.1 and v1.2 (Rev 1 and Rev 0): boots and plays |
 | Other softmodded / modchipped Xbox | Expected to work: the patched XBE loses its retail signature, which modded consoles don't check |
 | Other regions or editions | Not supported: different binaries; the installer refuses them |
