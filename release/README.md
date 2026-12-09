@@ -1,6 +1,6 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.3
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.4
 
-New in v1.3: support for the **Europe** release, both revisions, **region-free**. The USA patch is unchanged from v1.1; USA users who already have v1.1 or v1.2 don't need to do anything.
+New in v1.4: rewritten building-lighting patch (`P4`) using pure scalar SSE for Xbox 360 backward-compatibility (XeFu) stability, fixing the cutscene crash in *Ryder* and *Catalyst* (Issue #1). The visual output is mathematically identical (bit-for-bit `float32`) to v1.3 across all four versions.
 
 A patch for the original-Xbox *GTA: San Andreas* that brings back the look of the PS2 version. The Xbox advantages stay: DXT textures, longer draw distance, 480p and the Xbox car shader.
 
@@ -30,7 +30,7 @@ What changes:
   Other regions or an already-modded file won't patch.
 
   The original Europe disc only runs on a console set to the Europe region. The patched Europe version drops that check, so it runs on any console (tested on an NTSC console and in xemu with a North American EEPROM).
-- A softmodded or modchipped Xbox, or the [xemu](https://xemu.app) emulator. The patched XBE is no longer retail-signed, so an unmodified console won't run it.
+- A softmodded or modchipped original Xbox, an RGH Xbox 360 (with hacked XeFu compatibility files), or an original-Xbox emulator ([xbased](https://github.com/crazyriddler/xbased), [xemu](https://xemu.app), or Xenia Edge + XeFu). The patched XBE is no longer retail-signed, so an unmodified console won't run it.
 
 ## Install with any xdelta GUI (easiest)
 
@@ -50,7 +50,7 @@ A patch for another version is rejected with *"checksum mismatch"*, so trying th
 2. **Original file:** your file. **Patch file:** the matching `.xdelta`.
 3. Apply. Keep the original somewhere safe.
 
-If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `84E14EEF41E0E83D7191A66973C99959815D7553` (USA Rev 1), `6883102C897EAA58E8E01FB41A51B9C4B44B481D` (USA Rev 0), `D4B4A593033690AFCF298073E2A2EAFAC07EB15D` (Europe Rev 1) or `ACD8EA4A872186ADF7E67E6F9E1AEC5340BBF346` (Europe Rev 0).
+If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `8581A9D0D5F3161A09EA0BA99E9BCEB4FCAA7FF4` (USA Rev 1), `8212C07E7952818BF7D0BFAEFAD6AF12DDB779DD` (USA Rev 0), `68631BC44A959F5658BFA5A81E7BF9CA920DA06A` (Europe Rev 1) or `97D859222F39293551CA721CA36FD46FAEB722F3` (Europe Rev 0).
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -76,11 +76,9 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 The script tells the four versions apart by the SHA1 of `default.xbe` and uses the matching patch. It checks the file before it writes anything and checks the result afterwards. An existing `.bak` is never overwritten. Running it again only reports `already patched`.
 
-## Coming from v1.0, v1.1 or v1.2
+## Coming from v1.0, v1.1, v1.2 or v1.3
 
-v1.1 / v1.2 → v1.3: nothing to do on USA, the patched file is the same.
-
-From v1.0: patch the **original** `default.xbe` again: restore it from `default.xbe.bak`, or from your original image. The `stream.ini` lines that v1.0 added can stay; they do no harm.
+Patch the **original** `default.xbe` again: restore it from `default.xbe.bak`, or from your original image. If you are coming from v1.0, the `stream.ini` lines that v1.0 added can stay; they do no harm. (If you play on an original Xbox or xemu and don't use Xbox 360 XeFu, the visuals are identical to v1.3.)
 
 ## Options
 

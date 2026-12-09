@@ -1,4 +1,4 @@
-PS2 Atmosphere v1.3 for GTA San Andreas (Xbox, USA / Europe) - quick install
+PS2 Atmosphere v1.4 for GTA San Andreas (Xbox, USA / Europe) - quick install
 ==============================================================================
 
 1. Find your version
@@ -38,6 +38,6 @@ PS2 Atmosphere v1.3 for GTA San Andreas (Xbox, USA / Europe) - quick install
        py apply_patch.py "GTA San Andreas.iso"
 
 Only default.xbe changes; stream.ini and the rest stay untouched.
-Needs a modded Xbox or xemu (the patched XBE is not retail-signed).
+Needs a modded Xbox or an emulator (xbased / xemu / Xenia Edge + XeFu; the patched XBE is not retail-signed).
 The Europe patch is region-free: it runs on any console region.
 Full guide: README.md

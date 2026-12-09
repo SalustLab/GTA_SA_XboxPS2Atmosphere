@@ -950,3 +950,41 @@ Symbols come from the Cxbx-Reloaded symbol cache (`E:\Emuladores\Cxbx-Reloaded\S
 - **P8 [C]:** `patches/p8_eu_regionfree.py` (`--eu1` / `--eu0` only; refuses USA). The sites come through `A()`: Rev 1 call 0x273CCF → EU1 0x273D0A / EU0 0x273B14, and XGetGameRegion 0x27872D → 0x278791 / 0x27859B (both "code"). It asserts `call XGetGameRegion; 83 F8 04; 0F 85` and that the callee is `XQueryValue(0x104)`, then NOPs the 6-byte `jne` (EU1 0x273D12, EU0 0x273B1C). P2–P8 → `dist/default_eu1_v1.3.xbe` sha1 **d4b4a593…** and `dist/default_eu0_v1.3.xbe` sha1 **acd8ea4a…**, byte-identical to the hardware-tested XBEs. The v1.1-only EU builds (fc50bdfd… / f6f9e051…) are superseded and not shipped.
 - **Release v1.3, final:** the Europe xdeltas were rebuilt from the P2–P8 XBEs (`xiso.xdelta` 28,569 / 28,576 B, `iso.xdelta` 29,846 / 29,838 B, 52 runs; `work/xbox_eu{1,0}/gtasa_eu{1,0}_v1.3.xiso`). The installer table maps Europe to the new SHA1s. `apply_patch.py` on folders of all four versions gives 84e14eef… / 6883102c… / d4b4a593… / acd8ea4a… with a stock `.bak`.
 - **Not tested:** a live RAM read on EU, and a non-HDTV (composite) TV on EU.
+
+## 2026-12-07 — Xbox 360 XeFu compatibility fix (Issue #1, Ryder cutscene crash)
+
+- **Environment [C]:** Xenia Edge `20261207.1` + XeFu 1 (`xefu.xex`, selected automatically by `xbox.xex` for GTA SA USA Rev 1 `545400A3`), Vulkan 1× native, `memexport_enable = true`, `readback_resolve = true`, `occlusion_query = "strict"`, `log_safepoint_pc = true`. Isolated vanilla (`10efb868…`) vs Atmosphere v1.3 (`84e14eef…`) with 367 identical assets and native USA Rev 1 save `1  Big Smoke` (`187DF016FEA2\GTA_SA.xsv`, right before the Ryder mission).
+- **Repro [C]:**
+  - **Vanilla** (`vanilla_xefu_20261207_224325.log`): enters Ryder's `R` marker, loads `ANIM\CUTS.IMG` and `AUDIO\STREAMS\CUTSCENE` (frame 3244), plays the cutscene cleanly through frame 3536+.
+  - **Atmosphere v1.3** (`atmosphere_xefu_20261207_224723.log`): on the very first frame after loading `ANIM\CUTS.IMG` (frame 1666), XeFu raises:
+    ```text
+    *** Fatal System Error: 0x0000001e
+                           (0xC0000005,0x00299EB0,0x00000000,0x3F8000A0)
+    ```
+    `0x00299EB0` is `RwFrameGetLTM(RwFrame *frame)`: `mov esi, [esp+8]; mov eax, [esi+0xa0]`. Faulting read address `0x3F8000A0` means `esi = 0x3F800000` (IEEE-754 `1.0f`) — an `RwFrame*` arrived corrupted with `1.0f`.
+- **Bisection [C]:**
+  1. `p2_filterblur + p3_radiosity + p5_display_gamma + p7_ini_defaults` (without `p4` and `p6b`, sha1 `1eaee61f…`): Ryder cutscene plays start to finish with no crash. Clears P2, P3, P5, P7.
+  2. `p4_building_ambient` alone (sha1 `a42accbf…`, `atmosphere_xefu_20261207_225837.log`): reproduces the exact crash `(0xC0000005, 0x00299EB0, 0x00000000, 0x3F8000A0)` at frame 991.
+  3. `p4_building_ambient` without hunk 2 `0x16A30A` (sha1 `b35d42b4…`, `atmosphere_xefu_20261207_230346.log`): still reproduces the exact crash `(0xC0000005, 0x00299EB0, 0x00000000, 0x3F8000A0)` at frame 979.
+- **Root cause [S] / Fix [C]:**
+  - Scan of the stock `.text` section (`0x11000..0x2DA000`) confirms **0 occurrences** of packed SSE (`movups`, `shufps`, `minps`, `mulps`, `unpcklps`, `addps`, `subps`, `maxps`) `[C]`, whereas `xmm2` is used 112 times in `0x166000..0x170000` and overwritten immediately after the P4 blocks by `0x139436` (`0x13943A: movss xmm2, [eax+4]`) `[C]` (refuting live-register clobber in game code).
+  - The rewrite changed three variables together — packed SSE → pure scalar SSE (`movss`, `comiss`, `mulss`, `subss`, `movaps`), removing `xmm2` usage, and replacing `0xCC` (`int3`) padding with `0x90` (NOP) — which eliminated the Ryder cutscene crash `[C]`. Packed SSE translation in XeFu is the leading hypothesis `[S]`, not isolated individually by ablation `[H]`.
+  - Scalar constants `(N, G, KA)` (12 B) live at the tail of block 0 (`0x166DDB`); a 34 B scalar `c23` helper lives at the tail of block 1 (`0x167734`). `p4_building_ambient.py --selftest` enforces an instruction whitelist, zero `xmm2` references, and preservation of live registers (`eax`, `ebx`, `esi`, `edi`, `ebp`, `xmm4–xmm7`) across all blocks and the helper.
+- **Validation [C]:**
+  - Scalar P4 alone (`bisect_P4_scalar.xbe`, sha1 `5f6657ce…`, `atmosphere_xefu_20261207_230752.log`): Ryder cutscene passes with zero fatal errors.
+  - Full Atmosphere v1.3 (`p2 + p3 + p4_scalar + p5 + p6b + p7`, sha1 `07f2131b…`, `atmosphere_xefu_20261207_231225.log`, `C23_HELPER` at `0x167733`): Ryder cutscene and mission gameplay pass with zero fatal errors and normal Atmosphere visuals (user-verified on Xenia Edge `20261207.1` + XeFu 1; not yet tested on physical Xbox 360 hardware).
+  - Regenerated `patches/p4_building_ambient.json` (USA Rev 1, `C23_HELPER` at `0x167734`, sha1 `0cfda131…`); `p4_building_ambient.py --selftest` passes and `tools/xbe_patch.py` applies P2–P7 cleanly (sha1 `8581a9d0…`, 2437 bytes changed).
+  - **4-mission Xenia Edge validation (2026-12-08) [C]:** `default.xbe` `8581a9d0…` tested by user on Xenia Edge `20261207.1` + XeFu 1 in a single continuous session through frame 13691 (`atmosphere_xefu_20261208_231725.log`, 0 crashes / 0 `0xC0000005` / 0 post-boot errors):
+    - Slot 1 (`187DF016FEA2` → **Ryder**, intro inside Ryder's house): load `f:1363–1364`, cutscene `f:1838–1839` — OK.
+    - Slot 2 (`2A0000000002` → **Cleaning the Hood**): load `f:2630–2631`, cutscene `f:3424–3425` — OK.
+    - Slot 3 (`3A0000000003` → **Catalyst**, intro inside Ryder's house): load `f:10713–10714`, cutscene `f:11224–11225` — OK.
+    - Slot 4 (`4A0000000004` → **Robbing Uncle Sam**): load `f:12156–12157`, cutscene `f:12592–12593` — OK.
+  - **Multi-revision propagation (2026-12-08) [C]:** extracted stock `default.xbe` read-only from `E:\BACKUPS\GTASA_XBOX.zip` into `work/xbox_{rev0,eu1,eu0}/default.xbe` (all stock SHA-1s matched). `p4_building_ambient.py --selftest` and JSON generation pass for all 4 targets; `tools/xbe_patch.py` builds cleanly and rejects cross-revision JSONs:
+    - USA Rev 1 (P2–P7): `p4_building_ambient.json` (`0cfda131…`) → XBE `8581a9d0…` (2437 B changed).
+    - USA Rev 0 (P2–P7): `p4_building_ambient.rev0.json` (`b9e320f4…`) → XBE `8212c07e…` (2437 B changed).
+    - Europe Rev 1 (P2–P8): `p4_building_ambient.eu1.json` (`258f3514…`) → XBE `68631bc4…` (2443 B changed).
+    - Europe Rev 0 (P2–P8): `p4_building_ambient.eu0.json` (`be7cad25…`) → XBE `97d85922…` (2443 B changed).
+  - **4-mission xbased validation (2026-12-08) [C]:** `default.xbe` `8581a9d0…` (USA Rev 1, P2–P7) tested by user on **xbased v1.3.1** (Vulkan HLE, original Xbox emulator, no mods/cheats enabled, 4 saves re-signed with xbased's zero title key `0x00*16`). All 4 missions (**Ryder**, **Cleaning the Hood**, **Catalyst**, **Robbing Uncle Sam**) load and play their cutscenes cleanly (`work/xbased/xbased.log`, 197,250 B, 0 crashes / clean exit).
+  - **4-mission physical Xbox 360 validation (2026-12-09) [C]:** `default.xbe` `8581a9d0…` (USA Rev 1, P2–P7) uploaded to user's RGH Xbox 360 (`/Hdd1/xbox_classic/GTA San Andreas/`, DashLaunch 3.21 offline without Proto, hacked XeFu 1 compatibility pack) with the 4 official-key saves in `/Hdd1/Compatibility/Xbox1/UDATA/545400a3/`. User verified all 4 missions (**Ryder**, **Cleaning the Hood**, **Catalyst**, **Robbing Uncle Sam**) pass cleanly on physical Xbox 360 hardware (Issue #1 resolved). User also noted not observing the Issue #2 symptom on screen during this session.
+  - **Release v1.4 package (2026-12-08) [C]:** `dist/SA-PS2Atmosphere-v1.4.zip` (86,702 B) built with all 4 versions (`default.xbe.xdelta`, `xiso.xdelta`, `iso.xdelta`), updated `release/apply_patch.py`, `release/README.md`, `release/install_instructions.txt`, and `README.md`. All 4 `default.xbe.xdelta` decoded with xdelta3 3.1.0 to exact v1.4 SHA-1s; `rev0`/`eu1`/`eu0` `xiso.xdelta` and `iso.xdelta` window Adler-32 checksums verified bit-for-bit against the real Redump ISOs in `E:\BACKUPS\GTASA_XBOX.zip`; `apply_patch.py` validated from unzipped package (folder mode, `.bak`, re-run `already patched`, rejection of v1.3 XBEs and corrupted input).
+- **Pending:** commit, tag, and publish v1.4 when authorized by the user.

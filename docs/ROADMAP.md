@@ -19,6 +19,6 @@ Ideas and open items collected after release, mostly from user feedback. Nothing
 
 ## Testing gaps
 
-- **Xbox 360 (Aurora / backward compatibility).** Not tested. It's unknown whether a modified XBE boots there, and whether the blur and radiosity look right.
+- ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
 - **Real Redump Rev 1 image.** `redump-iso.xdelta` has only been tested on a synthetic image.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.

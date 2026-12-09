@@ -25,12 +25,18 @@ sys.path.append(os.path.dirname(HERE))  # repo layout: xdvdfs_extract.py sits on
 from xdvdfs_extract import SECTOR, image_files  # noqa: E402
 
 XBE = {  # stock default.xbe SHA1 -> (patched SHA1, xdelta file)
-    "10efb868f13d6944aa6684a52cac5156393f14c5": ("84e14eef41e0e83d7191a66973c99959815d7553", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
-    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("6883102c897eaa58e8e01fb41a51b9c4b44b481d", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
-    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("d4b4a593033690afcf298073e2a2eafac07eb15d", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
-    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("acd8ea4a872186adf7e67e6f9e1aec5340bbf346", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
+    "10efb868f13d6944aa6684a52cac5156393f14c5": ("8581a9d0d5f3161a09ea0ba99e9bceb4fcaa7ff4", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
+    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("8212c07e7952818bf7d0bfaefad6af12ddb779dd", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
+    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("68631bc44a959f5658bfa5a81e7bf9ca920da06a", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
+    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("97d859222f39293551ca721ca36fd46faeb722f3", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
 }
-OLDER = {"2d1829b5647f05930290d6e56425a4b656b8937b": "PS2 Atmosphere v1.0"}
+OLDER = {
+    "2d1829b5647f05930290d6e56425a4b656b8937b": "PS2 Atmosphere v1.0",
+    "84e14eef41e0e83d7191a66973c99959815d7553": "PS2 Atmosphere v1.1–v1.3 (USA Rev 1)",
+    "6883102c897eaa58e8e01fb41a51b9c4b44b481d": "PS2 Atmosphere v1.2–v1.3 (USA Rev 0)",
+    "d4b4a593033690afcf298073e2a2eafac07eb15d": "PS2 Atmosphere v1.3 (Europe Rev 1)",
+    "acd8ea4a872186adf7e67e6f9e1aec5340bbf346": "PS2 Atmosphere v1.3 (Europe Rev 0)",
+}
 
 
 def sha1(data):

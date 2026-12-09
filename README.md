@@ -114,7 +114,7 @@ You need **your own** copy of GTA San Andreas, **USA** or **Europe**, either rev
 
 **With any xdelta GUI (easiest):**
 
-1. Grab **`SA-PS2Atmosphere-v1.3.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/latest) and unzip it.
+1. Grab **`SA-PS2Atmosphere-v1.4.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/latest) and unzip it.
 2. Open your xdelta patcher (Delta Patcher, xdelta UI, any of them) and pick the patch that matches your file:
 
    | Your file | Patch (in your version's folder: `GTA SA (USA) Rev 1`, `GTA SA (USA) Rev 0`, `GTA SA (Europe) Rev 1` or `GTA SA (Europe) Rev 0`) |
@@ -136,7 +136,7 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 Before it writes a single byte, the script checks `default.xbe` and keeps the original as `.bak` (a full copy for an ISO). Afterwards it verifies the result.
 
-Already on v1.1 or v1.2 (USA)? Nothing to do: v1.3 only adds Europe (region-free). Coming from v1.0? Patch the original `default.xbe` again. The `stream.ini` lines that v1.0 added can stay. Full guide: [`release/README.md`](release/README.md).
+Coming from v1.0–v1.3? Patch the original `default.xbe` again (restore from `default.xbe.bak`). v1.4 fixes the Xbox 360 XeFu cutscene crash in *Ryder* and *Catalyst* with bit-for-bit identical visuals. Full guide: [`release/README.md`](release/README.md).
 
 > [!TIP]
 > Keep **Brightness** at its default. Saves remember their own brightness, so hit *restore defaults* in the Display menu once. The neutral gamma is calibrated for that setting.
@@ -148,7 +148,8 @@ Already on v1.1 or v1.2 (USA)? Nothing to do: v1.3 only adds Europe (region-free
 | GTA San Andreas, USA, Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3) | Supported |
 | GTA San Andreas, USA, Rev 0 (original release, title ID 54540082) | Supported since 2026-10-16: same patches, ported address by address; tested in xemu and on real hardware |
 | GTA San Andreas, Europe, Rev 1 (title ID 545400A4) and Rev 0 (original release, title ID 54540086) | Supported since 2026-10-20: same patches, ported address by address, plus P8 (region-free); tested in xemu and on real hardware (NTSC console) |
-| [xemu](https://xemu.app) | Tested: boots, loads saves, all patches live |
+| [xbased](https://github.com/crazyriddler/xbased) / [xemu](https://xemu.app) | Tested: boots, loads saves, all patches live |
+| Xbox 360 backward compatibility (RGH + XeFu 1) | Tested on physical RGH Xbox 360 and Xenia Edge + XeFu 1 (v1.4: *Ryder*, *Cleaning the Hood*, *Catalyst*, *Robbing Uncle Sam* pass cleanly) |
 | Real Xbox, Cerbios + XBMC4Gamers (game folder on the HDD) | Tested with v1.0, v1.1 and v1.2 (Rev 1 and Rev 0): boots and plays |
 | Other softmodded / modchipped Xbox | Expected to work: the patched XBE loses its retail signature, which modded consoles don't check |
 | Other regions or editions | Not supported: different binaries; the installer refuses them |

@@ -1,41 +1,41 @@
 {
   "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
-  "name": "P4 v2 PS2 building lighting (c23 x (N 0.8, G 0.91), c15 x KA 1.8)",
+  "name": "P4 v2 PS2 building lighting (c23 x (N 0.8, G 0.91), c15 x KA 1.8; scalar SSE for XeFu)",
   "patches": [
     {
       "va": "0x166c95",
       "orig_sha1": "04e77df9d51d27c12bc69b964eb53206ece36daf",
       "len": 86,
-      "new": "8b0d5c4c5f000f1041180f28d40fc6d2000f5dc20f1145540f1015db6c16000f59c20f114554eb2ecccccccccccccccccccccccccccccdcc4c3fc3f5683f00000000000000006666e63f6666e63f6666e63f0000803f",
-      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1); constants (N,G,0,0),(KA,KA,KA,1) at 0x166ccb"
+      "new": "8b0d5c4c5f0031d2f30f104411180f2fe077030f28c480fa0c7408f30f5905e76c1600f30f1144155483c20480fa1072d7eb239090909090909090909090909090909090909090909090cdcc4c3fc3f5683f6666e63f",
+      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1) (scalar SSE); scalar constants (N,G,KA) at 0x166cdf"
     },
     {
       "va": "0x16757d",
       "orig_sha1": "04e77df9d51d27c12bc69b964eb53206ece36daf",
       "len": 86,
-      "new": "8b0d5c4c5f000f1041180f28d40fc6d2000f5dc20f1145540f1015db6c16000f59c20f114554eb2ecccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1)"
+      "new": "8b0d5c4c5f0031d2f30f104411180f2fe077030f28c480fa0c7408f30f5905e76c1600f30f1144155483c20480fa1072d7eb23900f28ccf30f5cc8f30f5905df6c1600f30f590de36c1600f30f114528f30f114d2cc3",
+      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1) (scalar SSE); scalar c23 helper at 0x1675b1"
     },
     {
       "va": "0x16a23b",
       "orig_sha1": "9f174d089f5e174b7cfd10c6f134e3eb47835913",
       "len": 86,
-      "new": "8b0d5c4c5f000f1041180f28d40fc6d2000f5dc20f1145e08b15b0473d003b157c295f00740a3b15a0295f007402eb0e0f1015db6c16000f59c20f1145e0eb16cccccccccccccccccccccccccccccccccccccccccccc",
-      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1) if RW VS is a building one"
+      "new": "31c98b15b0473d003b157c295f0074083b15a0295f00750141518b0d5c4c5f0031d2f30f104411180f2fe077030f28c4803c2400740d80fa0c7408f30f5905e76c1600f30f114415e083c20480fa1072d159eb029090",
+      "note": "c15 = min(pAmbient,1)*(1.8,1.8,1.8,1) (scalar SSE) if RW VS is a building one"
     },
     {
       "va": "0x166d50",
       "orig_sha1": "84293a19bd607793bdc3a494d3e4720626814fd1",
       "len": 41,
-      "new": "f30f1005709b3c000f28ccf30f5cc80f14c10f100dcb6c16000f59c10f1145286a77598d5528909090",
-      "note": "c23 = (b,1-b,0,0)*(0.8,0.91,0,0)"
+      "new": "f30f1005709b3c00e854080000f30f117d30f30f117d346a77598d5528909090909090909090909090",
+      "note": "c23 = (b,1-b,0,0)*(0.8,0.91,0,0) (scalar SSE)"
     },
     {
       "va": "0x167638",
       "orig_sha1": "7d719e132eeafa59e9e96ecd95ab617f8711dece",
       "len": 41,
-      "new": "f30f1005049e3c000f28ccf30f5cc80f14c10f100dcb6c16000f59c10f1145286a77598d5528909090",
-      "note": "c23 = (b,1-b,0,0)*(0.8,0.91,0,0)"
+      "new": "f30f1005049e3c00e86cfffffff30f117d30f30f117d346a77598d5528909090909090909090909090",
+      "note": "c23 = (b,1-b,0,0)*(0.8,0.91,0,0) (scalar SSE)"
     }
   ]
 }
