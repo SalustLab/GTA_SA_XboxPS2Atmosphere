@@ -271,6 +271,7 @@ cp release/README.md release/install_instructions.txt release/apply_patch.py xdv
 - The [gta-reversed](https://github.com/gta-reversed/gta-reversed) project, for mapping the engine.
 - [xemu](https://xemu.app) and [PCSX2](https://pcsx2.net), the two emulators every test in this project ran on.
 - [xdelta](https://github.com/jmacd/xdelta), for the patch format.
+- **Rod-96** and **NKane**, for reporting and helping investigate Xbox 360 backwards compatibility issues.
 
 ## Legal
 
