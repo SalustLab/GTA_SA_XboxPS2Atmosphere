@@ -1,0 +1,21 @@
+{
+  "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
+  "name": "Experimental SpeedFX refresh",
+  "requires": [
+    "p2_filterblur.eu1"
+  ],
+  "patches": [
+    {
+      "va": "0x24e8bd",
+      "orig_sha1": "f80b0f7d0bd3030b3167a9db3d04d1c354fcd9a6",
+      "new": "e865070000",
+      "note": "SpeedFX after state save"
+    },
+    {
+      "va": "0x24f027",
+      "orig_sha1": "194cc63ccae3ed48c80333ff624f28681dd3a5da",
+      "new": "e86ccaffffe954d1ffff",
+      "note": "Refresh filtered frame then enter stock state setup"
+    }
+  ]
+}

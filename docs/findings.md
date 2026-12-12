@@ -1012,3 +1012,26 @@ Symbols come from the Cxbx-Reloaded symbol cache (`E:\Emuladores\Cxbx-Reloaded\S
 **[C] Port checks.** `tools/rev0_map.py` proved the site and helper at copy entry − 0x130 and ColourFilter end − 31 on each port. Site/helper pairs are `0x24B77C/0x24EE45` (rev0), `0x24B968/0x24F031` (eu1), `0x24B7A2/0x24EE6B` (eu0). P2b selftests and application with the full regional patch sets passed on all four stock inputs. Each output changed 35 bytes versus v1.4 at unchanged size. Omitting P2b reproduced all four v1.4 files byte for byte.
 
 **[S] Hardware.** The same sampling error likely explains the original Xbox report. Still open are original hardware in 480i/480p and both aspect settings, runtime tests outside USA Rev 1, XeFu and any scaled path. The scaled branch retains stock geometry. No release change.
+
+## 2026-12-11 — Issue #3, SpeedFX washes out the Xbox colour filter
+
+**[C] Controlled reproduction.** The report is for Europe Rev 1. Runtime comparison here used USA Rev 0 v1.4 in xemu and SLUS-20946 v1.03 (CRC 399A49CA) in PCSX2, 640×480 captures. At Grove Street (2488.2, −1665.5, 13.3), weather 0, idle camera disabled, set the clock, let the scene settle and set time scale to 0. Camera mode 3 in both SpeedFX routines. CJ stayed on foot. Framing, pedestrians and HUD differ, so compare changes within each platform.
+
+**[C] Trigger, emulator RAM only.** Xbox addresses below use the USA Rev 1 reference. On foot the camera clears the per-frame gate. Temporarily redirect the check at 0x24CB6D from 0x3CE7C1 to the preceding enabled gate 0x3CE7C0. Toggle the existing force-max byte 0x5F4B17 (tested Rev 0 values 0x24C89E, 0x3CE581 → 0x3CE580, 0x5F48D7). On PS2 change the load at 0x515618 from gp−0x2BA0 to gp−0x2BA4 and toggle gp+0x1650 (0x66C740). Restore both flags and instructions afterwards. Both paths feed the normal SpeedFX renderer (Xbox 0x24E90C, PS2 0x519150). The tables at 0x3CE860 and 0x6275F0 match byte for byte. For the sweep, feed the seven bands starting at 0.60, 0.70, 0.80, 0.90, 0.93, 0.96 and 1.00 via the forced input, leaving the tables intact. These controls are test instrumentation only.
+
+**[C] Measurement.** Off → maximum → off → maximum → off, one second between states. Saturation is 100 × (max − min) / max of mean RGB on pavement [385,575) × [290,440). Values below are mean on minus mean off, in percentage points, rounded to one decimal. Exclude emulator overlays and HUD. Require repeat spread below 2 points, a gap to the PS2 change below 3 points and a fall of at least 10% in mean absolute horizontal luma step (equal RGB weights) over [150,490) × [135,235) to reject a disabled blur. These are scene-specific diagnostics.
+
+| Hour | Xbox v1.4 | PS2 | Xbox with experimental refresh |
+|---|---:|---:|---:|
+| 06 | −14.2 | +0.6 | +0.2 |
+| 12 | −17.2 | +0.3 | 0.0 |
+| 19 | −18.0 | +0.4 | 0.0 |
+| 20 | −27.4 | +0.4 | 0.0 |
+
+**[C] Intervention.** SpeedFX samples the earlier framebuffer copy (0x5F4B28 at 0x24EBE8) after ColourFilter. In the active branch only, after saving RenderWare states, redirect the setup call at 0x24E9A0 to a 10-byte helper at 0x24F10A in P2's unused ColourFilter tail between P6b and P2b. Call 0x24BB7B to refresh the copy, then tail-jump to the original 0x24C268 setup. The stock restore and speed curve remain intact. At 20:00 the seven-band sweep gave 80.22 → 52.77 → 80.21 on v1.4, 83.05 → 83.43 → 83.05 on PS2 and 80.21 → 80.24 → 80.22 with the refresh. The reduction in edge contrast remains measurable. This isolates stale pre-filter sampling as the cause in the tested path.
+
+**[C] Optional P2c.** Include `p2c_speedfx[.<tag>].json` alongside the matching P2. Omit P2c and rebuild from stock to revert. The mapper proved site/helper pairs 0x24E6D1/0x24EE3B (rev0), 0x24E8BD/0x24F027 (eu1), 0x24E6F7/0x24EE61 (eu0). P2c selftests and in-memory application alongside P2b passed for all four targets at unchanged size. Local captures, interactive comparison and scripts are under ignored work/issue3/. No installer or release changes.
+
+**[C] Combined boot.** USA Rev 0 with P2b, experimental P2c and hybrid C (P9) booted in xemu. Readback confirmed all three changes. At 20:00 saturation was 80.22 / 80.25 / 80.22 / 80.25 / 80.22. Horizontal edge contrast fell from 4.08 to 2.53. Run `py work/issue3/regression.py` on the retained frames. The temporary emulator environments are not needed for this check.
+
+**[S] Remaining checks.** Confirm PAL runtime, normal driving and braking with different cameras, other framebuffer consumers, scaled output, XeFu and the frame cost of one more copy during active SpeedFX on original hardware. Absolute blur and brightness parity remain unproven.
