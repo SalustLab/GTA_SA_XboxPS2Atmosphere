@@ -1,0 +1,21 @@
+{
+  "xbe_sha1": "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a",
+  "name": "P2b framebuffer copy border",
+  "requires": [
+    "p2_filterblur.eu0"
+  ],
+  "patches": [
+    {
+      "va": "0x24b7a2",
+      "orig_sha1": "aacf4a0207aea34c6ac5e297ec597511d535aa83",
+      "new": "e8c4360000",
+      "note": "BB copy quad setup: load height and extend unscaled dimensions"
+    },
+    {
+      "va": "0x24ee6b",
+      "orig_sha1": "e08c21fcb4c146636dd92a3c5ab30cc8aed0bfa6",
+      "new": "f30f2a6e10833d80ce5e00117510f30f5825b4063900f30f582db4063900c3",
+      "note": "Include the clamped right column, bottom row and corner for P2"
+    }
+  ]
+}

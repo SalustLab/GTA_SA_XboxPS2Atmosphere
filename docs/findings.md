@@ -988,3 +988,27 @@ Symbols come from the Cxbx-Reloaded symbol cache (`E:\Emuladores\Cxbx-Reloaded\S
   - **4-mission physical Xbox 360 validation (2026-12-09) [C]:** `default.xbe` `8581a9d0…` (USA Rev 1, P2–P7) uploaded to user's RGH Xbox 360 (`/Hdd1/xbox_classic/GTA San Andreas/`, DashLaunch 3.21 offline without Proto, hacked XeFu 1 compatibility pack) with the 4 official-key saves in `/Hdd1/Compatibility/Xbox1/UDATA/545400a3/`. User verified all 4 missions (**Ryder**, **Cleaning the Hood**, **Catalyst**, **Robbing Uncle Sam**) pass cleanly on physical Xbox 360 hardware (Issue #1 resolved). User also noted not observing the Issue #2 symptom on screen during this session.
   - **Release v1.4 package (2026-12-08) [C]:** `dist/SA-PS2Atmosphere-v1.4.zip` (86,702 B) built with all 4 versions (`default.xbe.xdelta`, `xiso.xdelta`, `iso.xdelta`), updated `release/apply_patch.py`, `release/README.md`, `release/install_instructions.txt`, and `README.md`. All 4 `default.xbe.xdelta` decoded with xdelta3 3.1.0 to exact v1.4 SHA-1s; `rev0`/`eu1`/`eu0` `xiso.xdelta` and `iso.xdelta` window Adler-32 checksums verified bit-for-bit against the real Redump ISOs in `E:\BACKUPS\GTASA_XBOX.zip`; `apply_patch.py` validated from unzipped package (folder mode, `.bak`, re-run `already patched`, rejection of v1.3 XBEs and corrupted input).
 - **Pending:** commit, tag, and publish v1.4 when authorized by the user.
+
+## 2026-12-11 — Issue #2, right and bottom edge pixels
+
+**[C] USA Rev 1, xemu 0.8.138.** Reproduced the [reported seam](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/2) on v1.4 and the local C hybrid build. The earlier P2 fidelity mask excluded the last two rows and columns. Rechecking the archived `captures/showcase/grove_1200` pair gave right/bottom jumps of 4.61/8.94 for stock and 18.55/19.28 for the mod. The vehicle A/C images are scaled xbased captures with borders, so use native xemu frames for the one-pixel comparison.
+
+**Reproduction.** Use the same save, exit CJ's house, disable the idle camera, freeze weather 0 at 12:00, teleport to (2488.2, −1665.5, 13.3), heading 1.4309, let the camera settle and set timescale 0. Capture a 640×480 client without cropping. Measure mean absolute RGB differences (0–255) between columns 639 and 638 over rows 30–469, and rows 479 and 478 over columns 10–629. Independent boots vary slightly in framing. The adjacent interior columns and rows provide a control.
+
+| Cold boot | Right | Bottom | Nearby interior, right / bottom |
+|---|---:|---:|---:|
+| Stock | 11.39 | 2.06 | 9.28 / 2.24 |
+| v1.4 (A, `8581a9d0…`) | 29.32 | 30.98 | 5.89 / 2.60 |
+| Dev C (`39ab27de…`) | 34.64 | 31.17 | 5.55 / 2.59 |
+| v1.4 + P2b (`82c2efce…`) | 4.09 | 1.98 | 6.92 / 2.54 |
+| Dev C + P2b (`2ca27c82…`) | 5.46 | 1.92 | 7.47 / 2.56 |
+
+**[C] Isolation.** With the same frozen dev scene, disabling radiosity (P7 off flag = 1) gave 34.62/31.03. Horizontal blur alone gave 34.86/3.25 and vertical alone 9.55/31.19. P2's LINEAR pass at +0.5 texel samples column 640 and row 480, including the corner. The copy at `0x24BB7B` writes only 640×480 into a 1024×512 raster. Texture clamping at the outer boundary cannot protect the interior rectangle. The draws can therefore read stale texels without accessing memory outside the allocation.
+
+**[C] Reversible experiment.** Leave all four pe values at 8 and extend both destination and source UV endpoints on the copy quad at `0x5C72A8`. The screen source already uses CLAMP. Adding only one column took 34.64/31.00 to 6.71/31.02. Adding the row too gave 6.71/2.24. Reverting gave 26.56/22.22 with a *lighter* seam. The upper-right HUD sample (x 500–633, y 30–159) was identical before and after extension. The patched dev boot also passed inside CJ's house (3.83/7.86 → 0.38/0.75), with radiosity off and after clock jumps between midnight, noon and sunset. Local frames, metrics and magnified views are under `work/issue2/` (ignored).
+
+**Optional P2b.** Include `p2b_copy_border[.<tag>].json` alongside the matching P2 in the normal patch set. Omit it and rebuild from stock to recover the previous hash. The 5-byte call replaces the height conversion at `0x24BA4B` in the copy-quad initializer. A 31-byte helper at `0x24F114` in the unused P2 tail beyond P6b replays the conversion and adds 1.0 to both dimensions only on the unscaled branch (`[0x5ED060] == 0x11`). Live readback showed 641×481 with UV maxima 641.5/481.5, the same 640×480 display and unchanged P2 sampling. No render-state changes.
+
+**[C] Port checks.** `tools/rev0_map.py` proved the site and helper at copy entry − 0x130 and ColourFilter end − 31 on each port. Site/helper pairs are `0x24B77C/0x24EE45` (rev0), `0x24B968/0x24F031` (eu1), `0x24B7A2/0x24EE6B` (eu0). P2b selftests and application with the full regional patch sets passed on all four stock inputs. Each output changed 35 bytes versus v1.4 at unchanged size. Omitting P2b reproduced all four v1.4 files byte for byte.
+
+**[S] Hardware.** The same sampling error likely explains the original Xbox report. Still open are original hardware in 480i/480p and both aspect settings, runtime tests outside USA Rev 1, XeFu and any scaled path. The scaled branch retains stock geometry. No release change.
