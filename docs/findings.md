@@ -1035,3 +1035,52 @@ Symbols come from the Cxbx-Reloaded symbol cache (`E:\Emuladores\Cxbx-Reloaded\S
 **[C] Combined boot.** USA Rev 0 with P2b, experimental P2c and hybrid C (P9) booted in xemu. Readback confirmed all three changes. At 20:00 saturation was 80.22 / 80.25 / 80.22 / 80.25 / 80.22. Horizontal edge contrast fell from 4.08 to 2.53. Run `py work/issue3/regression.py` on the retained frames. The temporary emulator environments are not needed for this check.
 
 **[S] Remaining checks.** Confirm PAL runtime, normal driving and braking with different cameras, other framebuffer consumers, scaled output, XeFu and the frame cost of one more copy during active SpeedFX on original hardware. Absolute blur and brightness parity remain unproven.
+
+## 2026-12-12 — Issue #3, SpeedFX helper placement on XeFu 1
+
+**[S] Hardware lead.** The maintainer reported a high-speed freeze on Xbox 360 USA Rev 1 with P9 hybrid C, P2b and the first P2c (`8487a540…`). The same drive and mission tests passed on that console with P2c omitted (`2ca27c82…`). The original Xbox USA Rev 0 report covers the earlier helper only. The physical trigger level and exception are unknown. The stationary light band also seen with the stock XBE is a separate observation.
+
+**[C] Reproduction.** USA Rev 1, Xenia Edge 20261207.1, `GAME:\xefu.xex`, Vulkan 1× on RTX 3060. Each boot used a private desktop, storage copy and log. P9 C and P2b stayed fixed. From the Big Smoke save at 20:00, the lab controller used the Grove Street setup above. On foot it toggled 0x5F4B17, changed the gate at 0x24CB6D and supplied the float at 0x24CB41. The 0x3CE860 table and renderer were intact. With time running, the control passed three idle → 0.60 → idle cycles. The old helper stalled on the first 0.60 in two independent boots. Game time and controller polls stopped at 535111 ms / 360 and 535245 ms / 376. Captures repeated at 0 FPS. The last logged frames were 878 and 897.
+
+**[C] Vehicle confirmation.** With both gates and the speed source left stock, a Hotring Racer accelerated by virtual trigger stopped progressing at 0.601113 in camera mode 3. The counter at the 0x24CC60 call recorded entry 250 with only 249 completions at 0x24CC66. The timer stayed at 563061 ms, poll 793, log frame 1312. All three failures showed the main thread at watchdog safepoint 0xB9FFBFDC, followed by a dump on thread F800000C with PC 0x82062D50, LR 0x82062D4C, write to 0x0000000100000050. This later fault does not identify the initiating instruction or establish a GPU hang.
+
+**[C] Isolation and local change.** Skipping COPY at the old address while keeping the redirect and setup still failed (frame 889). CALL/CALL/RET at 0x24F109 also failed (945). A longer sequence at 0x24F105 worked twice. Moving just the original 10-byte CALL COPY / JMP SETUP helper five bytes earlier also worked. The latter is the candidate. The site at 0x24E9A0 still runs after SAVE. The new entry starts on an unused six-byte indirect state call. The old entry landed on its last byte. P6b ends at 0x24F0E8 exclusive, the helper occupies [0x24F105, 0x24F10F) and P2b starts at 0x24F114. Capstone checks the entry, COPY register saves and restores, and both branch targets. No new register use or padding.
+
+**[S] Interpretation.** Placement alone changed the outcome with the same call sequence and visual work. The extra framebuffer copy was unnecessary for the stall. **[H]** XeFu translation of this particular layout may be involved. There is no evidence for a general alignment rule or a recurrence of the P4 exception.
+
+**[C] Visual regression.** Three independent sweeps with the same candidate base passed the minimum cycles, seven bands, a hold of at least five game seconds at maximum and a stepped return to idle. In the counted boot the renderer saw all seven requested floats, with 60 calls over 5106 ms at maximum and 224/224 completed by the end. Scaled client captures were cropped to the viewport and sampled at 640×480 for the existing regions. The off/max/off/max/off change was −27.748 pp without P2c, +0.032 to +0.035 pp with the candidate and +0.369 pp on the archived PS2 reference. The largest band difference from the PS2 change was 0.351 pp. Contrast fell at all seven levels and by 34.99–35.09% at maximum. Idle saturation returned within 0.001 pp. Clock, health and radar regions stayed within one mean absolute channel unit. The money display varied. Scaled edge samples cannot certify the native last row and column.
+
+**[C] Four-target builds.** `rev0_map.Map.port` confirmed the new addresses. P2c selftests and `xbe_patch.py` passed with and without P2b, including P8 for Europe. Each output is 4,018,176 bytes. Rebuilding without both optional patches reproduced the four v1.4 hashes. P9 is excluded from this table.
+
+| Target | Site / helper | v1.4 + P2c SHA-1 | v1.4 + P2b + P2c SHA-1 |
+|---|---|---|---|
+| USA Rev 1 | 0x24E9A0 / 0x24F105 | `6ae76e804d098afdb20de7890712b9fd19caaed0` | `3f6704b17a779c8fb7a273cf8f8a1b0e21579e49` |
+| USA Rev 0 | 0x24E6D1 / 0x24EE36 | `7cf7f0fee54b90c140ee766a3e1e2d8a3d66be64` | `6d8ecc00651f76cf4f412b2fa5b2b63e9c6a866c` |
+| Europe Rev 1 | 0x24E8BD / 0x24F022 | `e7de168096d4d120b4dc7e47493f29fd11ce541b` | `162afe54d8f068ccf82f19496689f4c09ef85de6` |
+| Europe Rev 0 | 0x24E6F7 / 0x24EE5C | `414824a295bd7371e7c06183443b4cfa73a286ce` | `ae59ccf57063d52931206713bf4d2613856ce921` |
+
+**[C] Separate experimental builds.** Adding P9 hybrid C to the last column gave `734ea5e4ef3edc2c2385f3c0fb419faa3b813a95` for USA Rev 1 and `ada446d1126b051f64d65874047987faaac2bf8a` for USA Rev 0. USA Rev 1 matched the successful placement-only trial byte for byte and differed from the control by 14 bytes. All input and counter instrumentation is confined to the ignored lab under `work/speedfx_xefu/`. Run `py -B regression.py` there to recheck the new captures and traces, and `py -B matrix.py` for the local builds.
+
+**[C] Natural activation and braking.** On the same USA Rev 1 setup, the Hotring Racer (502) completed two acceleration and braking cycles with the original speed source and gates. The control (`basecar`) peaked at 0.8023 and 0.8003. The candidate (`newcar4`) peaked at 0.8080 and 0.8117, returning to zero with cumulative entry/completion counts of 500/500 and 773/773. BACK was sampled between runs. Framing changed, but the camera mode stayed at 3 in all 72 driving samples. Two earlier attempts started off the intended line. One ended with CJ's death and the other missed the second threshold. Both kept polling. The lab now lets the car settle and places it back on the line before accelerating, with no repositioning between runs.
+
+**[C] Mission openings.** Separate candidate boots loaded slots 1–4 with the controller probe. Both `ANIM\CUTS.IMG` and `AUDIO\STREAMS\CUTSCENE` opened successfully. The images advanced in each case.
+
+| Slot and mission | Run | First log frame for both assets | Controller polls |
+|---|---|---:|---:|
+| 1 · Ryder | `ryder2` | 916 | 496 → 792 |
+| 2 · Cleaning the Hood | `sweet4` | 1072 | 556 → 770 |
+| 3 · Catalyst | `catalyst` | 1208 | 707 → 1001 |
+| 4 · Robbing Uncle Sam | `sam` | 1481 | 991 → 1287 |
+
+**[C] Clean boot and scope.** The uninstrumented USA Rev 1 experimental build (`734ea5e4…`, verified at launch) advanced through the logos and opening credits to the title screen with the Start prompt. The clean boot covered startup only. Driving and mission openings used instrumented copies. Run `py -B field.py` in the lab to recheck the saved evidence. Physical retests on both consoles, PAL execution, other camera modes and the hardware cost of the extra copy remain open. No release change.
+
+### 2026-12-12 — Physical retests of the relocated P2c helper
+
+**[C] Installation and maintainer feedback.** Both consoles ran the experimental P9 hybrid C + P2b + relocated P2c combination. FTP readback matched each local build byte for byte. The gameplay observations below come from the maintainer.
+
+| Console | Installed SHA-1 | Result |
+|---|---|---|
+| Xbox 360 RGH, USA Rev 1 | `734ea5e4ef3edc2c2385f3c0fb419faa3b813a95` | The high-speed freeze did not recur. The maintainer confirmed that saturation held and blur remained active. |
+| Original Xbox, USA Rev 0 | `ada446d1126b051f64d65874047987faaac2bf8a` | The maintainer reported no problems with the updated build. |
+
+Both physical retests are complete. PAL coverage remains limited to build and static checks. The tests did not measure the cost of the extra copy or identify the internal cause of the XeFu freeze.

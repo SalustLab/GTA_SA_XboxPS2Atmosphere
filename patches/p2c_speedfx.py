@@ -19,7 +19,11 @@ SAVE = COPY + (0x24C1DF - 0x24BB7B)
 SETUP = COPY + (0x24C268 - 0x24BB7B)
 BLUR = A(0x24ECAA)
 SITE = BLUR - (0x24ECAA - 0x24E9A0)
-CAVE = A(0x24F133) - 31 - 10
+BORDER = A(0x24F133) - 31  # first byte reserved for P2b
+# The old entry at BORDER - 10 froze XeFu 1 on the first active frame.
+# Keep the 10-byte helper five bytes earlier (see docs/findings.md).
+CAVE = BORDER - 15
+RWSTATE = A(0x75DE80)
 
 
 def branch(op, addr, target):
@@ -41,13 +45,18 @@ def build(stock):
         ("test", "ebx, ebx"), ("jle", hex(BLUR - 5)),
         ("call", hex(SAVE)), ("call", hex(SETUP)), ("test", "edi, edi")]
     assert ops(COPY, read(COPY, 2)) == [("push", "esi"), ("push", "edi")]
+    assert ops(COPY + 0xbb, read(COPY + 0xbb, 3)) == [
+        ("pop", "edi"), ("pop", "esi"), ("ret", "")]
     assert ops(SETUP, read(SETUP, 4)) == [("push", "5"), ("push", "0xa")]
 
-    # Save already ran. COPY preserves the callee-saved registers and the
+    # Pin the tested XeFu entry to the start of the unused RW state call.
+    assert ops(CAVE, read(CAVE, 6)) == [("call", f"dword ptr [{RWSTATE:#x}]")]
+
+    # SAVE already ran. COPY preserves the callee-saved registers and the
     # tail jump leaves SETUP's original return address on the stack.
     hook = branch(0xe8, SITE, CAVE)
     helper = branch(0xe8, CAVE, COPY) + branch(0xe9, CAVE + 5, SETUP)
-    assert len(hook) == 5 and len(helper) == 10
+    assert len(hook) == 5 and len(helper) == 10 and CAVE + len(helper) == BORDER - 5
     assert ops(SITE, hook) == [("call", hex(CAVE))]
     assert ops(CAVE, helper) == [("call", hex(COPY)), ("jmp", hex(SETUP))]
     entries = []

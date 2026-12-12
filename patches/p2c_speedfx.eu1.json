@@ -8,13 +8,13 @@
     {
       "va": "0x24e8bd",
       "orig_sha1": "f80b0f7d0bd3030b3167a9db3d04d1c354fcd9a6",
-      "new": "e865070000",
+      "new": "e860070000",
       "note": "SpeedFX after state save"
     },
     {
-      "va": "0x24f027",
-      "orig_sha1": "194cc63ccae3ed48c80333ff624f28681dd3a5da",
-      "new": "e86ccaffffe954d1ffff",
+      "va": "0x24f022",
+      "orig_sha1": "d1bf31901b37303a4ef7a9ca0ef79e0a7e69124f",
+      "new": "e871caffffe959d1ffff",
       "note": "Refresh filtered frame then enter stock state setup"
     }
   ]
