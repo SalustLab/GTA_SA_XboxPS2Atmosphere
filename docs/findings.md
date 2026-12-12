@@ -1084,3 +1084,24 @@ Symbols come from the Cxbx-Reloaded symbol cache (`E:\Emuladores\Cxbx-Reloaded\S
 | Original Xbox, USA Rev 0 | `ada446d1126b051f64d65874047987faaac2bf8a` | The maintainer reported no problems with the updated build. |
 
 Both physical retests are complete. PAL coverage remains limited to build and static checks. The tests did not measure the cost of the extra copy or identify the internal cause of the XeFu freeze.
+
+## v1.5 hybrid vehicle reflections
+
+2026-12-12. **[C] P9, variant C.** The Xbox camera still drives the first environment map. The alternative prototype used a world-space transform. We chose the camera-relative version after comparing the Stretch and Romero in xbased against PCSX2. The [release comparison](media/vehicle_reflections.png) uses the stock USA Rev 1 XBE, the PS2 reference and the complete USA Rev 1 release build. Both cars are on Grove Street at noon in weather 0. The crops show the full effect of the mod. The earlier A/C comparison used v1.4 as the baseline to isolate P9.
+
+**[C] Implementation, USA Rev 1 VAs.** The specular hook at `0x169059` uses the material's specular coefficient and the light multiplier. It scales by `0.75 / (0.7 * 0.5)` and caps the result at 1. The texture factor at `0x1691B8` uses `min(255, trunc(1.5 * shininess * lightmult))`. The second map reuses the additive setup of the first. Its former block at `[0x169432, 0x1695BD)` holds the redirect, constants and two helpers. The diffuse multiplier on veh3/4/5 changes from 0.5 to 1.0 by selecting `c[32].y` at `0x3CA8AC`, `0x3CAB14` and `0x3CAD8C`. The shader instruction count stays the same.
+
+**[C] Port checks.** The mapped material global at `0x3CA35C` anchors the shader addresses. Each 80-byte sequence around a swizzle must match the Rev 1 reference exactly once in the target. Capstone checks the stock blocks and decodes the new instructions separately from the constants. On Europe Rev 1 the handle address `0x5F29CC` contains a byte equal to `0xCC` in its operand. There is no INT3 instruction. Padding uses NOPs.
+
+All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also includes P8. Each XBE is 4,018,176 bytes. The US outputs match the physical retest builds above byte for byte.
+
+| Version | v1.5 XBE SHA-1 | Runtime coverage for this version |
+|---|---|---|
+| USA Rev 1 | `734ea5e4ef3edc2c2385f3c0fb419faa3b813a95` | Xbox 360, XeFu 1 and xbased |
+| USA Rev 0 | `ada446d1126b051f64d65874047987faaac2bf8a` | Original Xbox |
+| Europe Rev 1 | `05763dbd2e9a03df68b87e76075961f12803f9c8` | Build and static checks only |
+| Europe Rev 0 | `713d6523ccd6d94c5c9cf7483f6c134376cfb5ac` | Build and static checks only |
+
+**[C] USA Rev 1 image coverage.** The original XBE was available, but the complete disc image was unavailable. For both layouts, we placed the stock XBE at game sector 348678 in synthetic data. We reconstructed each v1.4 VCDIFF window from its recorded checksum and the stock-to-v1.4 XBE edits and required an exact match with the previous patch. The synthetic bytes outside the executable reproduce the previous target Adler-32 values. We then changed only the XBE to generate the new edits and checksums. xdelta3 decoded both releases for both layouts and the complete outputs matched the expected synthetic images. This checks the transformation against v1.4. It does not verify an original USA Rev 1 disc dump.
+
+**[C] Release v1.5 package.** `dist/SA-PS2Atmosphere-v1.5.zip` (SHA-256 `b3d1eb149c8151a03c38a8b245c2ed1c1a749e5dda6965c59b0373e6520e6c10`) holds 16 files: the 12 `.xdelta` patches across the four version folders plus `README.md`, `install_instructions.txt`, `apply_patch.py`, and `xdvdfs_extract.py`. All 12 deltas passed full `xdelta3 -d` verification (USA Rev 0, Europe Rev 1, and Europe Rev 0 against full disc dumps; USA Rev 1 against the stock XBE and synthetic disc data). From the unzipped archive, `apply_patch.py --selftest` passed and all four editions passed v1.4 refusal, clean install to the expected v1.5 SHA-1, `.bak` preservation, and `already patched` re-run checks.

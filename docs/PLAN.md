@@ -2,8 +2,10 @@
 
 Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, **[H]** Hypothesis requiring testing.
 
+> **v1.5 (2026-12-12)** adds P9 hybrid vehicle reflections and includes P2b and P2c in all four builds. P8 remains Europe-only. See [the release evidence](findings.md#v15-hybrid-vehicle-reflections) for the shader checks and hardware coverage. The original plan below records earlier decisions.
+
 > **Status 2026-10-12 (v1.1):** P7 bakes the PS2 `stream.ini` settings into the XBE, so the whole mod is `default.xbe` (`dist/SA-PS2Atmosphere-v1.1.zip`, one xdelta that works in any GUI). Boot-tested in xemu with the stock `stream.ini`. The installer's ISO output is byte-identical to that test ISO. Real hardware ✅ (user, Cerbios + XBMC4Gamers).
->
+
 > **Status 2026-10-12 (Phase 7):** **release v1.0** (the v0.5 build) built and tested: `dist/SA-PS2Atmosphere-v1.0.zip` (xdelta + `apply_patch.py` + README). The test ISO is `work/xbox/gtasa_v05_release.xiso`, which replaces the lost `gtasa_p2p3p4p5p6b.xiso` (same XBE and ini SHA1s). User sign-off ✅ (2026-10-12, Grove St in game). **Phase 7 closed**; real hardware ✅ 2026-10-12 (Cerbios + XBMC4Gamers, game folder on the HDD; findings "Real hardware").
 - **Post-release — USA Rev 0.** ✅ 2026-10-16: v1.1 (P2–P7) ported to Rev 0 (`default.xbe` sha1 1ceae5be…) by proven address translation; `dist/default_rev0_v1.1.xbe` sha1 6883102c…, booted in xemu, user visual sign-off ✅, real hardware ✅ (Cerbios + XBMC4Gamers); installer + Rev 0 xdeltas built and decoded against the real Redump Rev 0 ISO (findings "USA Rev 0 port"). Released as **v1.2** (`dist/SA-PS2Atmosphere-v1.2.zip`, per-revision folders; findings "Release v1.2").
 - **Post-release — Europe Rev 1 / Rev 0.** 2026-10-20: v1.1 (P2–P7) ported to Europe Rev 1 (`default.xbe` sha1 f0ed7d69…) and Rev 0 (7a424b08…) with the same proven map; plus **P8** (`patches/p8_eu_regionfree.py`, Europe only: NOPs the game's own `XGetGameRegion() == 4` check, which quits on non-Europe EEPROMs) → `dist/default_eu1_v1.3.xbe` sha1 d4b4a593…, `dist/default_eu0_v1.3.xbe` sha1 acd8ea4a…; installer + xdeltas built and decoded against the real Europe Redump ISOs. Boot ✅ in xemu (NA EEPROM) and on real hardware (NTSC console, Cerbios + XBMC4Gamers), user sign-off ✅. Release v1.3 (`dist/SA-PS2Atmosphere-v1.3.zip`; findings "Europe Rev 1 / Rev 0 port").

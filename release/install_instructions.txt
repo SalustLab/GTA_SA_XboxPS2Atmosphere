@@ -1,5 +1,7 @@
-PS2 Atmosphere v1.4 for GTA San Andreas (Xbox, USA / Europe) - quick install
+PS2 Atmosphere v1.5 for GTA San Andreas (Xbox, USA / Europe) - quick install
 ==============================================================================
+
+Upgrading from v1.0 through v1.4? Restore your original XBE or image first.
 
 1. Find your version
    Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3):
@@ -14,8 +16,7 @@ PS2 Atmosphere v1.4 for GTA San Andreas (Xbox, USA / Europe) - quick install
    Europe Rev 0 (original release, title ID 54540086):
           default.xbe SHA1 7A424B08E79A4FEBA39EC8ACF2168C6C94BC0B5A
           ISO name: Grand Theft Auto - San Andreas (Europe) (En,Fr,De,Es,It).iso
-   Not sure? Try one folder's patch: the wrong one stops with
-   "checksum mismatch" and changes nothing.
+   Unsure which version you have? Use the script in step 3b.
 
 2. Pick the patch from your version's folder: "GTA SA (USA) Rev 1",
    "GTA SA (USA) Rev 0", "GTA SA (Europe) Rev 1" or "GTA SA (Europe) Rev 0"

@@ -1,8 +1,6 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.4
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.5
 
-New in v1.4: rewritten building-lighting patch (`P4`) using pure scalar SSE for Xbox 360 backward-compatibility (XeFu) stability, fixing the cutscene crash in *Ryder* and *Catalyst* (Issue #1). The visual output is mathematically identical (bit-for-bit `float32`) to v1.3 across all four versions.
-
-A patch for the original-Xbox *GTA: San Andreas* that brings back the look of the PS2 version. The Xbox advantages stay: DXT textures, longer draw distance, 480p and the Xbox car shader.
+Watch the light move across a car as you turn the camera. v1.5 keeps the Xbox reflection angles and uses the PS2 material settings to control how bright the paint and highlights look. It also fixes the thin lines along the right and bottom edges and keeps the colour filter active during high-speed blur.
 
 What changes:
 
@@ -50,7 +48,7 @@ A patch for another version is rejected with *"checksum mismatch"*, so trying th
 2. **Original file:** your file. **Patch file:** the matching `.xdelta`.
 3. Apply. Keep the original somewhere safe.
 
-If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `8581A9D0D5F3161A09EA0BA99E9BCEB4FCAA7FF4` (USA Rev 1), `8212C07E7952818BF7D0BFAEFAD6AF12DDB779DD` (USA Rev 0), `68631BC44A959F5658BFA5A81E7BF9CA920DA06A` (Europe Rev 1) or `97D859222F39293551CA721CA36FD46FAEB722F3` (Europe Rev 0).
+If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `734EA5E4EF3EDC2C2385F3C0FB419FAA3B813A95` (USA Rev 1), `ADA446D1126B051F64D65874047987FAAAC2BF8A` (USA Rev 0), `05763DBD2E9A03DF68B87E76075961F12803F9C8` (Europe Rev 1) or `713D6523CCD6D94C5C9CF7483F6C134376CFB5AC` (Europe Rev 0).
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -76,9 +74,9 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 The script tells the four versions apart by the SHA1 of `default.xbe` and uses the matching patch. It checks the file before it writes anything and checks the result afterwards. An existing `.bak` is never overwritten. Running it again only reports `already patched`.
 
-## Coming from v1.0, v1.1, v1.2 or v1.3
+## Upgrading from v1.0 through v1.4
 
-Patch the **original** `default.xbe` again: restore it from `default.xbe.bak`, or from your original image. If you are coming from v1.0, the `stream.ini` lines that v1.0 added can stay; they do no harm. (If you play on an original Xbox or xemu and don't use Xbox 360 XeFu, the visuals are identical to v1.3.)
+Restore the original `default.xbe` or disc image from your backup, then apply v1.5. If you used v1.0, you can leave its `stream.ini` entries in place.
 
 ## Options
 
@@ -96,3 +94,5 @@ Put the original `default.xbe` back: rename `default.xbe.bak` → `default.xbe`,
 ## Credits
 
 The PS2 rendering behaviour follows aap's [SkyGfx](https://github.com/aap/skygfx) research and the [gta-reversed](https://github.com/gta-reversed/gta-reversed) project. The Xbox patches are original x86 code.
+
+Thanks to CHA0SHACKER for the screenshots of the border lines and mkardi for spotting the colour change at speed. Rod-96 reported the Xbox 360 freeze fixed in v1.4, and NKane reproduced it in more missions.
