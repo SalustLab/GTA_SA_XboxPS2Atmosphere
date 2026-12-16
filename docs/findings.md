@@ -1105,3 +1105,18 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C] USA Rev 1 image coverage.** The original XBE was available, but the complete disc image was unavailable. For both layouts, we placed the stock XBE at game sector 348678 in synthetic data. We reconstructed each v1.4 VCDIFF window from its recorded checksum and the stock-to-v1.4 XBE edits and required an exact match with the previous patch. The synthetic bytes outside the executable reproduce the previous target Adler-32 values. We then changed only the XBE to generate the new edits and checksums. xdelta3 decoded both releases for both layouts and the complete outputs matched the expected synthetic images. This checks the transformation against v1.4. It does not verify an original USA Rev 1 disc dump.
 
 **[C] Release v1.5 package.** `dist/SA-PS2Atmosphere-v1.5.zip` (SHA-256 `b3d1eb149c8151a03c38a8b245c2ed1c1a749e5dda6965c59b0373e6520e6c10`) holds 16 files: the 12 `.xdelta` patches across the four version folders plus `README.md`, `install_instructions.txt`, `apply_patch.py`, and `xdvdfs_extract.py`. All 12 deltas passed full `xdelta3 -d` verification (USA Rev 0, Europe Rev 1, and Europe Rev 0 against full disc dumps; USA Rev 1 against the stock XBE and synthetic disc data). From the unzipped archive, `apply_patch.py --selftest` passed and all four editions passed v1.4 refusal, clean install to the expected v1.5 SHA-1, `.bak` preservation, and `already patched` re-run checks.
+
+## 2026-12-15 — P10 shadow opacity (#5, unreleased)
+
+**[C]** `MakeGradientRaster` reads the maximum into EAX and the minimum into ECX. P10 changes two consecutive little-endian DWORDs from 64/128 to 128/255. Vehicle shadows follow a separate path and remain unchanged. No assets or timecycle edits are required.
+
+| Revision | Minimum VA | Maximum VA | Integrated XBE SHA-1 (v1.5 + P10) |
+|---|---|---|---|
+| USA Rev 1 | `0x3D2AB0` | `0x3D2AB4` | `f8d8c638a0875270d05629ea799bfc37b36b4eee` |
+| USA Rev 0 | `0x3D2870` | `0x3D2874` | `35ea2776d4aeb9fd6182ad44b97b25c281109201` |
+| Europe Rev 1 | `0x3D2B10` | `0x3D2B14` | `76a74b8a8148f1553d4934e590cb8e2ae0bbe06a` |
+| Europe Rev 0 | `0x3D28D0` | `0x3D28D4` | `a5e5ce1d886098e450c0ab255286cea060dc3d7c` |
+
+**[C]** All six non-reference addresses resolved through xrefs. Each stock XBE and its rebuilt v1.5 baseline held 64/128. Applying P10 alone to stock or adding it to the full patch set changed only file offsets `0x3C2F50` and `0x3C2F54` within the eight-byte range. The other six bytes and all bytes outside it matched the corresponding baseline.
+
+**[C] USA Rev 1 runtime.** xemu loaded a save with the integrated binary. The gradient held 128/255 indoors and in Grove Street at noon, where CJ cast a visible shadow. Xenia Edge with XeFu 1 ran the same unmodified build through 110 seconds of startup and intro playback. A separate copy instrumented for controller input loaded a save inside CJ's house and retained 128/255 in guest memory. Outdoor appearance was checked in xemu only. The other revisions received static validation only.

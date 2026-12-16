@@ -1,0 +1,13 @@
+{
+  "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
+  "name": "P10 Shadow opacity",
+  "patches": [
+    {
+      "va": "0x3d2b10",
+      "orig_sha1": "712bd61aa5fb4085d35e72e111982a1b66d68e98",
+      "len": 8,
+      "new": "80000000ff000000",
+      "note": "MakeGradientRaster minimum and maximum"
+    }
+  ]
+}

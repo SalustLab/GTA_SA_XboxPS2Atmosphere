@@ -193,6 +193,7 @@ flowchart LR
 | **P2b** | Gives the blur a valid sample beyond the last row and column | Reproduced the border lines in xemu and checked the fix |
 | **P2c** | Copies the filtered frame before SpeedFX draws | High-speed blur kept its colour on Xbox 360 |
 | **P9** | Keeps Xbox camera-space mapping and uses PS2-style material lighting | Compared the Stretch and Romero against PCSX2, then tested both US builds on hardware |
+| **P10** (unreleased, #5) | Raises the `MakeGradientRaster` shadow opacity range from 64–128 to 128–255 | Vehicle shadows use a separate path and remain unchanged |
 | **P3** | PS2 radiosity (the fixed-function path documented by SkyGfx), intensity calibrated against the PS2 | 100 % of pixels within ±2 of the model, in the booted game |
 | **P4** | PS2 building lighting on the building pipes only: baked light ×0.91 (the night set a further ×0.80), ambient ×1.8 | Fitted to paired PS2/Xbox captures, day and night |
 | **P5** | Default brightness becomes an identity gamma ramp, as on the PS2 | Noon frame colour error vs PS2: ΔE 5.7 → 1.0 |
@@ -226,10 +227,12 @@ No game data lives in this repo. Patch JSONs guard the original bytes with a SHA
 
 ```sh
 py patches/p2_filterblur.py          # each generator assembles its patch (keystone) and writes the JSON
-py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.5.xbe \
+py patches/p10_shadow_opacity.py
+py tools/xbe_patch.py work/xbox/default.xbe dist/default_issue5.xbe \
    patches/p2_filterblur.json patches/p2b_copy_border.json patches/p2c_speedfx.json \
    patches/p3_radiosity.json patches/p4_building_ambient.json \
-   patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json
+   patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json \
+   patches/p10_shadow_opacity.json
 ```
 
 For the other versions, run each generator with `--rev0` (USA Rev 0), `--eu1` or `--eu0` (Europe Rev 1 / Rev 0): it writes `patches/pN_*.rev0.json` / `.eu1.json` / `.eu0.json`, with every USA Rev 1 address mapped through `tools/rev0_map.py` (proven pairs cached in `patches/rev0_map.json` / `eu1_map.json` / `eu0_map.json`). Apply those to that version's `default.xbe` the same way.
@@ -238,7 +241,7 @@ For the other versions, run each generator with `--rev0` (USA Rev 0), `--eu1` or
 
 ### Building the release
 
-Build all four XBEs as above. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
+To reproduce v1.5, omit P10 and use the v1.5 output names for all four XBEs. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
 
 Here is the USA Rev 1 example in Bash. Start with a stock game partition and a copy containing only the new XBE at the original offset. Repeat for each revision with its own paths, region and disc name.
 
