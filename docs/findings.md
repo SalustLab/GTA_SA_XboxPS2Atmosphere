@@ -1106,7 +1106,7 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 
 **[C] Release v1.5 package.** `dist/SA-PS2Atmosphere-v1.5.zip` (SHA-256 `b3d1eb149c8151a03c38a8b245c2ed1c1a749e5dda6965c59b0373e6520e6c10`) holds 16 files: the 12 `.xdelta` patches across the four version folders plus `README.md`, `install_instructions.txt`, `apply_patch.py`, and `xdvdfs_extract.py`. All 12 deltas passed full `xdelta3 -d` verification (USA Rev 0, Europe Rev 1, and Europe Rev 0 against full disc dumps; USA Rev 1 against the stock XBE and synthetic disc data). From the unzipped archive, `apply_patch.py --selftest` passed and all four editions passed v1.4 refusal, clean install to the expected v1.5 SHA-1, `.bak` preservation, and `already patched` re-run checks.
 
-## 2026-12-15 — P10 shadow opacity (#5, unreleased)
+## 2026-12-15 — P10 shadow opacity (#5, v1.5.1)
 
 **[C]** `MakeGradientRaster` reads the maximum into EAX and the minimum into ECX. P10 changes two consecutive little-endian DWORDs from 64/128 to 128/255. Vehicle shadows follow a separate path and remain unchanged. No assets or timecycle edits are required.
 
@@ -1120,3 +1120,48 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C]** All six non-reference addresses resolved through xrefs. Each stock XBE and its rebuilt v1.5 baseline held 64/128. Applying P10 alone to stock or adding it to the full patch set changed only file offsets `0x3C2F50` and `0x3C2F54` within the eight-byte range. The other six bytes and all bytes outside it matched the corresponding baseline.
 
 **[C] USA Rev 1 runtime.** xemu loaded a save with the integrated binary. The gradient held 128/255 indoors and in Grove Street at noon, where CJ cast a visible shadow. Xenia Edge with XeFu 1 ran the same unmodified build through 110 seconds of startup and intro playback. A separate copy instrumented for controller input loaded a save inside CJ's house and retained 128/255 in guest memory. Outdoor appearance was checked in xemu only. The other revisions received static validation only.
+
+## 2026-12-15 — P11 police bribe star (#4, v1.5.1)
+
+**[C] Scope.** The Xbox star (`bribe.dff`, model 1247) has one material using `bribe16` from `icons9.txd`. Its modulated RGB was 128/128/128. P11 sets it to the PS2 value of 255/255/255 on each atomic assignment. The star and body armour (1242) both use pipeline `0x53F2009E`. The discriminator is the model-info pointer, independent of the pipeline and texture. All assets stay stock.
+
+**[C] Address proof.** `rev0_map.py` aligned the code sites and resolved the data addresses by xrefs. The atomic model vtable at +0x3C points to SetAtomic. EDI holds the model info and ESI holds the incoming atomic stored at [EDI+0x1C]. The slot is the mapped model table base plus 1247 × 4 (`0x137C`). All addresses below are VAs.
+
+| Revision | Vtable | SetAtomic | Model table | Slot 1247 | Hook | Cave | Original callee |
+|---|---|---|---|---|---|---|---|
+| USA Rev 1 | 0x381230 | 0x9E9BF | 0x52BA48 | 0x52CDC4 | 0x9EA26 | 0x24F0E9 | 0x1688ED |
+| USA Rev 0 | 0x381000 | 0x9EA30 | 0x52B808 | 0x52CB84 | 0x9EA97 | 0x24EE1A | 0x168A89 |
+| Europe Rev 1 | 0x381210 | 0x9EA40 | 0x52BAA8 | 0x52CE24 | 0x9EAA7 | 0x24F006 | 0x168811 |
+| Europe Rev 0 | 0x381060 | 0x9E9B4 | 0x52B868 | 0x52CBE4 | 0x9EA1B | 0x24EE40 | 0x168A1B |
+
+**[C] Hook.** Redirect the five-byte call after `mov ecx, esi`. A mismatch skips all material accesses. On a match, follow atomic +0x18 → geometry +0x20 → first material. A stock RGBA writer independently confirms this path and the colour field at +4. OR with `0x00FFFFFF` sets RGB while retaining the high alpha byte. Both paths tail-jump to the original pipeline check with ECX and the return address intact. Only EAX and arithmetic flags are scratch. The callee overwrites EAX and sets flags before using them. No stack adjustments, SSE, padding or render-state changes.
+
+| Revision | Stock RGBA writer | Colour source | Pipeline offset global | Cave end (P2c, exclusive) |
+|---|---|---|---|---|
+| USA Rev 1 | 0x2564E8 | 0x5C7658 | 0x3CEBA8 | 0x24F105 |
+| USA Rev 0 | 0x256219 | 0x5C7418 | 0x3CE968 | 0x24EE36 |
+| Europe Rev 1 | 0x256405 | 0x5C76B8 | 0x3CEC08 | 0x24F022 |
+| Europe Rev 0 | 0x256246 | 0x5C7478 | 0x3CE9C8 | 0x24EE5C |
+
+**[C] Integration.** P2 jumps over the old ColourFilter body. P11 uses 28 bytes starting on an indirect call one byte after the end of P6b, up to the first byte of P2c. All four builds rejected P11 without P2. No external rel32 branch or absolute pointer into the cave was found in stock. Capstone verified the stock instructions and the emitted branches and material access. Each rebuilt P10 baseline matched the SHA-1 above. P11 changed only the two specified ranges and kept all four files at 4,018,176 bytes.
+
+| Revision | Bytes differing from P10 | Integrated XBE SHA-1 (v1.5 + P10 + P11) |
+|---|---:|---|
+| USA Rev 1 | 28 | `e421d5a0a27b89055ed5152bd67f5da4ae2f41f3` |
+| USA Rev 0 | 27 | `b3b6ff3a3075b937c83e976e03a11f343d4b4fc7` |
+| Europe Rev 1 | 28 | `d6ecf7861b5e683602c0b6a40ada4c2e334ead92` |
+| Europe Rev 0 | 28 | `c27e5122ca139a50fd14aca66ddb9a28476edc94` |
+
+**[C] xemu, USA Rev 1.** Separate P10 and P11 boots gave `808080FF` and `FFFFFFFF` for the star, with `969696FF` for body armour on both. After leaving the area, the star's atomic pointer went from `0x1711560` to null. Returning loaded a new atomic at `0x14135B0` with `FFFFFFFF`. At noon near (2296, −1696, 14), the frozen 640×480 view gave mean luma 213.07 in the central 11×11 pixels (x=365–375, y=205–215). Temporarily restoring RGB 128 in RAM gave 104.42, then restoring white gave 213.07 again. An adjacent background sample stayed within 0.06 levels. Luma uses 0.2126 R + 0.7152 G + 0.0722 B on the captured 8-bit channels.
+
+**[C] Alpha probe.** On another stream-in, xemu stopped at the OR (`0x24F0F9`) with `808080FF`. Substituting alpha `0x57` for that instruction produced `FFFFFF57` at `0x24F100`. Restored the original alpha before entering the stock callee. GPRs matched across the OR and tail jump, with `0x9EA2B` still on top of the stack.
+
+**[C] XeFu 1, USA Rev 1.** Xenia Edge booted the same integrated XBE, loaded a save and ran outdoors. Controller input and player positioning used guest RAM. No extra code hooks were installed. At the star, successive gameplay samples showed `bribe16` at `FFFFFFFF` and `gun_armour` at `969696FF` as the game clock advanced. The other three revisions received static and build checks only.
+
+## v1.5.1 release checks
+
+**[C]** The four release XBEs matched the integrated P10 + P11 hashes above. The [star](media/bribe_star.png) and [shadow](media/character_shadows.png) comparisons show stock Xbox, PS2 and the full patch at noon. The Xbox frames came from xemu and the PS2 frames from PCSX2. Camera distance and star rotation vary slightly between shots.
+
+**[C]** All 12 deltas decoded with xdelta3. Each XBE matched the expected build. The full ISO and XISO outputs matched their sources byte for byte outside the XBE. USA Rev 0 and both European revisions used original disc dumps. For USA Rev 1 we used the original XBE at sector 348678 and synthetic data elsewhere, as in v1.5. Both previous disc deltas were reproduced exactly and decoded before testing the new ones. An original USA Rev 1 disc remains unverified.
+
+**[C]** `SA-PS2Atmosphere-v1.5.1.zip` contains 12 deltas, two guides and two Python files. SHA-256 `c7886eb35570cbd5ad0f792f5b3c3d6433668deeb3ee7fbb9fefcab6c2179148`. The extracted installer passed its self-test and folder tests for all four revisions. It rejected v1.5 and invalid inputs, installed from stock, detected a second run and preserved existing backups.

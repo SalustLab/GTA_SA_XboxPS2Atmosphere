@@ -1,0 +1,23 @@
+{
+  "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
+  "name": "P11 Bribe pickup brightness",
+  "requires": [
+    "p2_filterblur.eu1"
+  ],
+  "patches": [
+    {
+      "va": "0x9eaa7",
+      "orig_sha1": "a8cd303b8ce8ebccaf54cbb769e7f826e887dc93",
+      "len": 5,
+      "new": "e85a051b00",
+      "note": "SetAtomic before the pipeline check"
+    },
+    {
+      "va": "0x24f006",
+      "orig_sha1": "e3b2fc15dab72d1d7a5e6f5b780eca665a90fd5a",
+      "len": 28,
+      "new": "3b3d24ce5200750f8b46188b40208b00814804ffffff00e9ef97f1ff",
+      "note": "Model 1247 only: white RGB, preserve material alpha"
+    }
+  ]
+}

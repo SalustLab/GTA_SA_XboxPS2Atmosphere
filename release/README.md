@@ -1,8 +1,8 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.5
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.5.1
 
-Watch the light move across a car as you turn the camera. v1.5 keeps the Xbox reflection angles and uses the PS2 material settings to control how bright the paint and highlights look. It also fixes the thin lines along the right and bottom edges and keeps the colour filter active during high-speed blur.
+The police bribe star near Grove Street now has its bright yellow PS2 highlight. CJ's shadow is darker, too. It still follows his movements on Xbox. Vehicle shadows are unchanged.
 
-What changes:
+This update includes the hybrid vehicle reflections, screen edge fix and high-speed blur fix from v1.5, along with the original atmosphere patches.
 
 - The PS2 colour filter: the warm orange or green grade from `timecyc.dat`, which the Xbox washes out.
 - The soft PS2 blur on that filter.
@@ -40,7 +40,7 @@ The patches are in four folders, one per version, with the same three files in e
 | Full game ISO, 7,825,162,240 bytes (Redump names: `Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1).iso`, `… (USA) (En,Es).iso`, `… (Europe) (En,Fr,De,Es,It) (Rev 1).iso`, `… (Europe) (En,Fr,De,Es,It).iso`) | `iso.xdelta` |
 | XISO of the game partition (the full ISO minus its video partition), 7,419,363,328 bytes | `xiso.xdelta` |
 
-The ISO patches are made for the Redump dumps of the game. The USA Rev 0 and both Europe ones were checked against their Redump images; the USA Rev 1 one against an image with the same layout.
+The disc patches require the Redump layout. I tested both formats against original USA Rev 0 and European disc images. For USA Rev 1, I had the original XBE and used synthetic data for the rest of the disc.
 
 A patch for another version is rejected with *"checksum mismatch"*, so trying the wrong folder does no harm.
 
@@ -48,7 +48,7 @@ A patch for another version is rejected with *"checksum mismatch"*, so trying th
 2. **Original file:** your file. **Patch file:** the matching `.xdelta`.
 3. Apply. Keep the original somewhere safe.
 
-If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `734EA5E4EF3EDC2C2385F3C0FB419FAA3B813A95` (USA Rev 1), `ADA446D1126B051F64D65874047987FAAAC2BF8A` (USA Rev 0), `05763DBD2E9A03DF68B87E76075961F12803F9C8` (Europe Rev 1) or `713D6523CCD6D94C5C9CF7483F6C134376CFB5AC` (Europe Rev 0).
+If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `E421D5A0A27B89055ED5152BD67F5DA4AE2F41F3` (USA Rev 1), `B3B6FF3A3075B937C83E976E03A11F343D4B4FC7` (USA Rev 0), `D6ECF7861B5E683602C0B6A40ADA4C2E334EAD92` (Europe Rev 1) or `C27E5122CA139A50FD14ACA66DDB9A28476EDC94` (Europe Rev 0).
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -74,9 +74,9 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 The script tells the four versions apart by the SHA1 of `default.xbe` and uses the matching patch. It checks the file before it writes anything and checks the result afterwards. An existing `.bak` is never overwritten. Running it again only reports `already patched`.
 
-## Upgrading from v1.0 through v1.4
+## Upgrading from v1.0 through v1.5
 
-Restore the original `default.xbe` or disc image from your backup, then apply v1.5. If you used v1.0, you can leave its `stream.ini` entries in place.
+Restore the original `default.xbe` or disc image from your backup, then apply v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
 
 ## Options
 
@@ -95,4 +95,4 @@ Put the original `default.xbe` back: rename `default.xbe.bak` → `default.xbe`,
 
 The PS2 rendering behaviour follows aap's [SkyGfx](https://github.com/aap/skygfx) research and the [gta-reversed](https://github.com/gta-reversed/gta-reversed) project. The Xbox patches are original x86 code.
 
-Thanks to CHA0SHACKER for the screenshots of the border lines and mkardi for spotting the colour change at speed. Rod-96 reported the Xbox 360 freeze fixed in v1.4, and NKane reproduced it in more missions.
+Thanks to mkardi for spotting the dim star and the colour change at speed, and to CHA0SHACKER for suggesting darker shadows and documenting the border lines. Rod-96 reported the Xbox 360 freeze fixed in v1.4, and NKane reproduced it in more missions.

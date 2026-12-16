@@ -2,6 +2,8 @@
 
 Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, **[H]** Hypothesis requiring testing.
 
+> **v1.5.1 (2026-12-15)** adds P10 and P11 to all four builds. P10 raises the opacity of character shadows. P11 restores the police bribe star's white material when model 1247 loads. See [the release checks](findings.md#v151-release-checks) and the two preceding entries for addresses and runtime evidence.
+>
 > **v1.5 (2026-12-12)** adds P9 hybrid vehicle reflections and includes P2b and P2c in all four builds. P8 remains Europe-only. See [the release evidence](findings.md#v15-hybrid-vehicle-reflections) for the shader checks and hardware coverage. The original plan below records earlier decisions.
 
 > **Status 2026-10-12 (v1.1):** P7 bakes the PS2 `stream.ini` settings into the XBE, so the whole mod is `default.xbe` (`dist/SA-PS2Atmosphere-v1.1.zip`, one xdelta that works in any GUI). Boot-tested in xemu with the stock `stream.ini`. The installer's ISO output is byte-identical to that test ISO. Real hardware ✅ (user, Cerbios + XBMC4Gamers).
