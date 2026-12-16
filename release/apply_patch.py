@@ -25,16 +25,12 @@ sys.path.append(os.path.dirname(HERE))  # repo layout: xdvdfs_extract.py sits on
 from xdvdfs_extract import SECTOR, image_files  # noqa: E402
 
 XBE = {  # stock default.xbe SHA1 -> (patched SHA1, xdelta file)
-    "10efb868f13d6944aa6684a52cac5156393f14c5": ("e421d5a0a27b89055ed5152bd67f5da4ae2f41f3", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
-    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("b3b6ff3a3075b937c83e976e03a11f343d4b4fc7", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
-    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("d6ecf7861b5e683602c0b6a40ada4c2e334ead92", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
-    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("c27e5122ca139a50fd14aca66ddb9a28476edc94", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
+    "10efb868f13d6944aa6684a52cac5156393f14c5": ("734ea5e4ef3edc2c2385f3c0fb419faa3b813a95", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
+    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("ada446d1126b051f64d65874047987faaac2bf8a", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
+    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("05763dbd2e9a03df68b87e76075961f12803f9c8", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
+    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("713d6523ccd6d94c5c9cf7483f6c134376cfb5ac", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
 }
 OLDER = {
-    "734ea5e4ef3edc2c2385f3c0fb419faa3b813a95": "PS2 Atmosphere v1.5 (USA Rev 1)",
-    "ada446d1126b051f64d65874047987faaac2bf8a": "PS2 Atmosphere v1.5 (USA Rev 0)",
-    "05763dbd2e9a03df68b87e76075961f12803f9c8": "PS2 Atmosphere v1.5 (Europe Rev 1)",
-    "713d6523ccd6d94c5c9cf7483f6c134376cfb5ac": "PS2 Atmosphere v1.5 (Europe Rev 0)",
     "8581a9d0d5f3161a09ea0ba99e9bceb4fcaa7ff4": "PS2 Atmosphere v1.4 (USA Rev 1)",
     "8212c07e7952818bf7d0bfaefad6af12ddb779dd": "PS2 Atmosphere v1.4 (USA Rev 0)",
     "68631bc44a959f5658bfa5a81e7bf9ca920da06a": "PS2 Atmosphere v1.4 (Europe Rev 1)",

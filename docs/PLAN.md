@@ -2,7 +2,7 @@
 
 Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, **[H]** Hypothesis requiring testing.
 
-> **v1.5.1 (2026-12-15)** adds P10 and P11 to all four builds. P10 raises the opacity of character shadows. P11 restores the police bribe star's white material when model 1247 loads. See [the release checks](findings.md#v151-release-checks) and the two preceding entries for addresses and runtime evidence.
+> **Development builds** add P10 and P11 to v1.5. P10 darkens CJ's shadow. We're still checking which other shadows use the same setting. P11 restores the police bribe star's white material when model 1247 loads. See the [development build checks](findings.md#p10-and-p11-development-build-checks) and the two preceding entries for addresses and runtime evidence.
 >
 > **v1.5 (2026-12-12)** adds P9 hybrid vehicle reflections and includes P2b and P2c in all four builds. P8 remains Europe-only. See [the release evidence](findings.md#v15-hybrid-vehicle-reflections) for the shader checks and hardware coverage. The original plan below records earlier decisions.
 

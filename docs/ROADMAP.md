@@ -2,9 +2,10 @@
 
 Ideas and open items collected after release, mostly from user feedback. Nothing here is committed to. Each item gets its own entry in `findings.md` once work starts. `PLAN.md` still covers the shipped atmosphere work.
 
-## Shipped in v1.5.1
+## In development
 
-P11 restores the yellow highlight on the police bribe star (#4). P10 darkens character shadows while keeping their Xbox outlines (#5). Vehicle shadows are unchanged.
+- **Police bribe star (#4).** P11 restores the yellow highlight. The fix is in the source tree only.
+- **Shadow opacity (#5, open).** P10 darkens CJ's shadow. Check which other objects use the same shadow maps and compare them with PS2. Vehicle shadows follow a separate path.
 
 ## Shipped in v1.5
 
@@ -28,5 +29,5 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 ## Testing gaps
 
 - ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
-- **USA Rev 1 disc images.** Repeat the v1.5.1 ISO and XISO decode checks on original images. The release checks used synthetic data outside the original XBE.
+- **USA Rev 1 disc images.** Repeat the v1.5 ISO and XISO decode checks on original images. The release checks used synthetic data outside the original XBE.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.

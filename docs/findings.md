@@ -1106,7 +1106,7 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 
 **[C] Release v1.5 package.** `dist/SA-PS2Atmosphere-v1.5.zip` (SHA-256 `b3d1eb149c8151a03c38a8b245c2ed1c1a749e5dda6965c59b0373e6520e6c10`) holds 16 files: the 12 `.xdelta` patches across the four version folders plus `README.md`, `install_instructions.txt`, `apply_patch.py`, and `xdvdfs_extract.py`. All 12 deltas passed full `xdelta3 -d` verification (USA Rev 0, Europe Rev 1, and Europe Rev 0 against full disc dumps; USA Rev 1 against the stock XBE and synthetic disc data). From the unzipped archive, `apply_patch.py --selftest` passed and all four editions passed v1.4 refusal, clean install to the expected v1.5 SHA-1, `.bak` preservation, and `already patched` re-run checks.
 
-## 2026-12-15 — P10 shadow opacity (#5, v1.5.1)
+## 2026-12-15 — P10 shadow opacity (#5, in progress)
 
 **[C]** `MakeGradientRaster` reads the maximum into EAX and the minimum into ECX. P10 changes two consecutive little-endian DWORDs from 64/128 to 128/255. Vehicle shadows follow a separate path and remain unchanged. No assets or timecycle edits are required.
 
@@ -1121,7 +1121,7 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 
 **[C] USA Rev 1 runtime.** xemu loaded a save with the integrated binary. The gradient held 128/255 indoors and in Grove Street at noon, where CJ cast a visible shadow. Xenia Edge with XeFu 1 ran the same unmodified build through 110 seconds of startup and intro playback. A separate copy instrumented for controller input loaded a save inside CJ's house and retained 128/255 in guest memory. Outdoor appearance was checked in xemu only. The other revisions received static validation only.
 
-## 2026-12-15 — P11 police bribe star (#4, v1.5.1)
+## 2026-12-15 — P11 police bribe star (#4, unreleased)
 
 **[C] Scope.** The Xbox star (`bribe.dff`, model 1247) has one material using `bribe16` from `icons9.txd`. Its modulated RGB was 128/128/128. P11 sets it to the PS2 value of 255/255/255 on each atomic assignment. The star and body armour (1242) both use pipeline `0x53F2009E`. The discriminator is the model-info pointer, independent of the pipeline and texture. All assets stay stock.
 
@@ -1158,10 +1158,10 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 
 **[C] XeFu 1, USA Rev 1.** Xenia Edge booted the same integrated XBE, loaded a save and ran outdoors. Controller input and player positioning used guest RAM. No extra code hooks were installed. At the star, successive gameplay samples showed `bribe16` at `FFFFFFFF` and `gun_armour` at `969696FF` as the game clock advanced. The other three revisions received static and build checks only.
 
-## v1.5.1 release checks
+## P10 and P11 development build checks
 
-**[C]** The four release XBEs matched the integrated P10 + P11 hashes above. The [star](media/bribe_star.png) and [shadow](media/character_shadows.png) comparisons show stock Xbox, PS2 and the full patch at noon. The Xbox frames came from xemu and the PS2 frames from PCSX2. Camera distance and star rotation vary slightly between shots.
+**[C]** The four development XBEs matched the integrated P10 + P11 hashes above. The [star](media/bribe_star.png) and [shadow](media/character_shadows.png) comparisons show stock Xbox, PS2 and the development build at noon. The Xbox frames came from xemu and the PS2 frames from PCSX2. Camera distance and star rotation vary slightly between shots.
 
 **[C]** All 12 deltas decoded with xdelta3. Each XBE matched the expected build. The full ISO and XISO outputs matched their sources byte for byte outside the XBE. USA Rev 0 and both European revisions used original disc dumps. For USA Rev 1 we used the original XBE at sector 348678 and synthetic data elsewhere, as in v1.5. Both previous disc deltas were reproduced exactly and decoded before testing the new ones. An original USA Rev 1 disc remains unverified.
 
-**[C]** `SA-PS2Atmosphere-v1.5.1.zip` contains 12 deltas, two guides and two Python files. SHA-256 `c7886eb35570cbd5ad0f792f5b3c3d6433668deeb3ee7fbb9fefcab6c2179148`. The extracted installer passed its self-test and folder tests for all four revisions. It rejected v1.5 and invalid inputs, installed from stock, detected a second run and preserved existing backups.
+**[C]** The test archive contained 12 deltas, two guides and two Python files. SHA-256 `c7886eb35570cbd5ad0f792f5b3c3d6433668deeb3ee7fbb9fefcab6c2179148`. The extracted installer passed its self-test and folder tests for all four revisions. It rejected v1.5 and invalid inputs, installed from stock, detected a second run and preserved existing backups.

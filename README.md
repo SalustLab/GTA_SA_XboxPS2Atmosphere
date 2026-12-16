@@ -32,18 +32,6 @@
 
 ---
 
-## What's new in v1.5.1
-
-The police bribe star near Grove Street was hard to see on Xbox. Its material cut the brightness of the texture in half. The patch restores the PS2 material colour each time the star loads. Other pickups keep their original colours.
-
-![Police bribe star near Grove Street on Xbox, PS2 and Xbox with PS2 Atmosphere](docs/media/bribe_star.png)
-
-CJ's shadow is darker now. The Xbox still draws his silhouette on the pavement as he moves. Vehicle shadows haven't changed.
-
-![CJ's shadow at noon on Grove Street on Xbox, PS2 and Xbox with PS2 Atmosphere](docs/media/character_shadows.png)
-
-Both comparisons use xemu for the Xbox captures and PCSX2 for the PS2 reference.
-
 ## Hybrid vehicle reflections in v1.5
 
 Look at the doors on the white Stretch, then at the strip of light along the back of the Romero. On Xbox, the paint can look dull even in the middle of the day.
@@ -138,7 +126,7 @@ You need **your own** copy of GTA San Andreas, **USA** or **Europe**, either rev
 
 **With any xdelta GUI (easiest):**
 
-1. Grab **`SA-PS2Atmosphere-v1.5.1.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/latest) and unzip it.
+1. Grab **`SA-PS2Atmosphere-v1.5.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/latest) and unzip it.
 2. Open your xdelta patcher (Delta Patcher, xdelta UI, any of them) and pick the patch that matches your file:
 
    | Your file | Patch (in your version's folder: `GTA SA (USA) Rev 1`, `GTA SA (USA) Rev 0`, `GTA SA (Europe) Rev 1` or `GTA SA (Europe) Rev 0`) |
@@ -160,7 +148,7 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 Before it writes a single byte, the script checks `default.xbe` and keeps the original as `.bak` (a full copy for an ISO). Afterwards it verifies the result.
 
-Upgrading from v1.0 through v1.5? Restore your original `default.xbe` or image before patching. See the [installation guide](release/README.md).
+Upgrading from v1.0 through v1.4? Restore your original `default.xbe` or image before patching. See the [installation guide](release/README.md).
 
 > [!TIP]
 > Keep **Brightness** at its default. Saves remember their own brightness, so hit *restore defaults* in the Display menu once. The neutral gamma is calibrated for that setting.
@@ -186,7 +174,7 @@ Upgrading from v1.0 through v1.5? Restore your original `default.xbe` or image b
 
 ## How it works
 
-The patches change code and constants in place, so the XBE stays the same size. P11 runs when the star loads. The diagram shows the main rendering passes.
+The patches change code and constants in place, so the XBE stays the same size. The diagram shows the main rendering passes.
 
 ```mermaid
 flowchart LR
@@ -205,8 +193,8 @@ flowchart LR
 | **P2b** | Gives the blur a valid sample beyond the last row and column | Reproduced the border lines in xemu and checked the fix |
 | **P2c** | Copies the filtered frame before SpeedFX draws | High-speed blur kept its colour on Xbox 360 |
 | **P9** | Keeps Xbox camera-space mapping and uses PS2-style material lighting | Compared the Stretch and Romero against PCSX2, then tested both US builds on hardware |
-| **P10** (v1.5.1, #5) | Raises the `MakeGradientRaster` shadow opacity range from 64–128 to 128–255 | Vehicle shadows use a separate path and remain unchanged |
-| **P11** (v1.5.1, #4) | Restores white material RGB on the police bribe star (model 1247) each time it loads, keeping its original alpha | Verified in xemu and XeFu 1 on Xenia Edge. Body armour kept its original colour on the same pipeline |
+| **P10** (in progress, #5) | Raises the `MakeGradientRaster` shadow opacity range from 64–128 to 128–255 | Verified on CJ. Vehicle shadows use a separate path. Other shadow maps still need checking |
+| **P11** (unreleased, #4) | Restores white material RGB on the police bribe star (model 1247) each time it loads, keeping its original alpha | Verified in xemu and XeFu 1 on Xenia Edge. Body armour kept its original colour on the same pipeline |
 | **P3** | PS2 radiosity (the fixed-function path documented by SkyGfx), intensity calibrated against the PS2 | 100 % of pixels within ±2 of the model, in the booted game |
 | **P4** | PS2 building lighting on the building pipes only: baked light ×0.91 (the night set a further ×0.80), ambient ×1.8 | Fitted to paired PS2/Xbox captures, day and night |
 | **P5** | Default brightness becomes an identity gamma ramp, as on the PS2 | Noon frame colour error vs PS2: ΔE 5.7 → 1.0 |
@@ -216,11 +204,18 @@ flowchart LR
 
 The full research is public in this repo: [`docs/PLAN.md`](docs/PLAN.md) has the plan, hypotheses and roadmap, and [`docs/findings.md`](docs/findings.md) is the dated lab log of every address, experiment and verdict.
 
+## In development
+
+The [v1.5 download](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.5) doesn't include P10 or P11. The comparisons below show the development build alongside stock Xbox and PS2, captured in xemu and PCSX2.
+
+- **Police bribe star (#4).** P11 restores the PS2 material colour each time the star loads. Other pickups keep their original colours. [See the comparison](docs/media/bribe_star.png).
+- **Shadows (#5).** P10 darkens CJ's shadow while keeping its Xbox outline. Vehicle shadows are unchanged. I'm still checking which other shadows use the same setting. [See the comparison](docs/media/character_shadows.png).
+
 ## Known limits & what's next
 
 - **Night streets** come out a touch brighter than on the PS2. I traced most of it to the Xbox asphalt texture itself, which is about 6 % brighter than the PS2's. That's game data, not code, and this project keeps the Xbox textures, so I left it alone.
 - **Grass**: I built a PS2-accurate grass tweak, put it side by side with the stock grass, and liked the Xbox grass better. The mechanism is documented in the lab log, but it isn't shipped.
-- I tested v1.5.1 in xemu and Xenia Edge with XeFu 1 (USA Rev 1). All four builds passed static checks. The last physical console tests were on v1.5.
+- v1.5 ran on an original Xbox (USA Rev 0) and an Xbox 360 with XeFu 1 (USA Rev 1). Both European builds passed static and build checks. They have no new console tests for v1.5.
 - **Other versions**: USA and Europe, Rev 1 and Rev 0. Another build would need its own address map (`tools/rev0_map.py` shows how Rev 0 and Europe were ported).
 
 ## For tinkerers
@@ -238,40 +233,39 @@ No game data lives in this repo. Patch JSONs guard the original bytes with a SHA
 
 ### Patch pipeline
 
+The example builds v1.5. To test the development build, use a separate output such as `dist/default_dev.xbe` and append `patches/p10_shadow_opacity.json` and `patches/p11_bribe.json` to the patch list. The installer in `release/` expects the v1.5 hashes.
+
 ```sh
 py patches/p2_filterblur.py          # each generator assembles its patch (keystone) and writes the JSON
-py patches/p10_shadow_opacity.py
-py patches/p11_bribe.py
-py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.5.1.xbe \
+py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.5.xbe \
    patches/p2_filterblur.json patches/p2b_copy_border.json patches/p2c_speedfx.json \
    patches/p3_radiosity.json patches/p4_building_ambient.json \
-   patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json \
-   patches/p10_shadow_opacity.json patches/p11_bribe.json
+   patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json
 ```
 
 For the other versions, run each generator with `--rev0` (USA Rev 0), `--eu1` or `--eu0` (Europe Rev 1 / Rev 0): it writes `patches/pN_*.rev0.json` / `.eu1.json` / `.eu0.json`, with every USA Rev 1 address mapped through `tools/rev0_map.py` (proven pairs cached in `patches/rev0_map.json` / `eu1_map.json` / `eu0_map.json`). Apply those to that version's `default.xbe` the same way.
 
 `xbe_patch.py` refuses a wrong input hash (a non-Rev 1 JSON names its input in `xbe_sha1`), targets in BSS, overlapping patches, any mismatch in the original bytes, and patches whose `requires` are missing. P6b and P11 need P2. P7 needs P2 and P3. Europe also applies `p8_eu_regionfree` (built with `--eu1` / `--eu0` only). Run `py <script> --selftest` on the tools and current generators except P8, which checks its inputs during generation.
 
-### Building the release
+### Building the v1.5 release
 
-Build all four XBEs with P10 and P11. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
+Build all four XBEs as above. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
 
 Here is the USA Rev 1 example in Bash. Start with a stock game partition and a copy containing only the new XBE at the original offset. Repeat for each revision with its own paths, region and disc name.
 
 ```sh
-R=dist/SA-PS2Atmosphere-v1.5.1
+R=dist/SA-PS2Atmosphere-v1.5
 F="$R/GTA SA (USA) Rev 1"
-N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.5.1)"
-xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.5.1.xbe "$F/default.xbe.xdelta"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.5.1.xiso "$F/xiso.xdelta" --name "$N.xiso"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.5.1.xiso "$F/iso.xdelta" --redump --name "$N.iso"
+N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.5)"
+xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.5.xbe "$F/default.xbe.xdelta"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.5.xiso "$F/xiso.xdelta" --name "$N.xiso"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.5.xiso "$F/iso.xdelta" --redump --name "$N.iso"
 ```
 
 Decode every patch with `xdelta3 -d -s ORIGINAL PATCH OUTPUT`. Compare the entire output to the expected file and check the XBE hashes against `release/apply_patch.py`. Run `py release/apply_patch.py --selftest` before packaging.
 
 ```sh
-(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.5.1.zip SA-PS2Atmosphere-v1.5.1)
+(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.5.zip SA-PS2Atmosphere-v1.5)
 ```
 
 ### Tools
