@@ -1,11 +1,11 @@
 # Roadmap
 
-Ideas and open items collected after release, mostly from user feedback. Nothing here is committed to. Each item gets its own entry in `findings.md` once work starts. `PLAN.md` still covers the shipped atmosphere work.
+This page tracks shipped changes, open questions and testing gaps. The ideas below are suggestions for future work. See [the lab notes](findings.md) for test results and [the project plan](PLAN.md) for the original scope.
 
-## In development
+## Shipped in [v1.6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6)
 
-- **Police bribe star (#4).** P11 restores the yellow highlight. The fix is in the source tree only.
-- **Shadow opacity (#5, open).** P10 darkens CJ's shadow. Check which other objects use the same shadow maps and compare them with PS2. Vehicle shadows follow a separate path.
+- **Police bribe star ([#4](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/4)).** P11 restores the [bright yellow highlight](media/bribe_star.png) without changing other pickups.
+- **Shadow opacity ([#5](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/5)).** P10 darkens [CJ's shadow](media/character_shadows.png) while keeping his moving outline. P12 darkens [vehicle shadows](media/vehicle_shadows.png) separately so scenery keeps its original opacity. Both changes ship on all four Xbox revisions.
 
 ## Shipped in v1.5
 
@@ -19,6 +19,8 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 
 ## Investigate
 
+- **Shadow overlap.** Where CJ's shadow crosses a vehicle shadow, the overlap can look almost black. Compare those intersections with PS2 across different times of day. The shadow under the Stretch also looks lighter than on PS2 at midnight.
+- **Other shadow maps.** Check which other objects use the same shadow maps as CJ and compare their opacity with PS2.
 - **Every Xbox difference vs PS2 and PC.** Build a full list of what the Xbox port does differently from the other versions: rendering, HUD, assets, gameplay bugs and the like. Rank each one by how visible it is and how hard it would be to patch. This list feeds the fixes below.
 
 ## Candidate fixes
@@ -29,5 +31,6 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 ## Testing gaps
 
 - ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
-- **USA Rev 1 disc images.** Repeat the v1.5 ISO and XISO decode checks on original images. The release checks used synthetic data outside the original XBE.
+- **v1.6 gameplay.** USA Rev 1 ran in xemu and Xenia Edge with XeFu 1 on Vulkan. Check the other three revisions in gameplay and test v1.6 on an original Xbox and an Xbox 360.
+- **USA Rev 1 disc images.** Repeat the v1.6 ISO and XISO decode checks on original images. The release checks used the original XBE and synthetic data elsewhere. USA Rev 0 and both European revisions passed with original disc images.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.
