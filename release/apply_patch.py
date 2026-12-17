@@ -25,12 +25,16 @@ sys.path.append(os.path.dirname(HERE))  # repo layout: xdvdfs_extract.py sits on
 from xdvdfs_extract import SECTOR, image_files  # noqa: E402
 
 XBE = {  # stock default.xbe SHA1 -> (patched SHA1, xdelta file)
-    "10efb868f13d6944aa6684a52cac5156393f14c5": ("cc1766fb6e834df8b82c78e18776e03333707944", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
-    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("f847e4cbd8974af7721945c74f76f4f5e7109717", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
-    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("60ed11f7510d4d855bdcc48b5b6db160fa8ddaa4", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
-    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("6fc1463ec29d51cefff35f7107315d162096fc98", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
+    "10efb868f13d6944aa6684a52cac5156393f14c5": ("8484c88a127aa37c66c73722443b19c7658eadd2", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
+    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("bebd188b8e919161dfb435d1b1e58c8af2f22eee", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
+    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("5869c04c43070cead4b8f547610cd4e28e56d932", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
+    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("1cec0b9235e6b2288dbb3a1ead67b0b6e0c456b6", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
 }
 OLDER = {
+    "cc1766fb6e834df8b82c78e18776e03333707944": "PS2 Atmosphere v1.6 (USA Rev 1)",
+    "f847e4cbd8974af7721945c74f76f4f5e7109717": "PS2 Atmosphere v1.6 (USA Rev 0)",
+    "60ed11f7510d4d855bdcc48b5b6db160fa8ddaa4": "PS2 Atmosphere v1.6 (Europe Rev 1)",
+    "6fc1463ec29d51cefff35f7107315d162096fc98": "PS2 Atmosphere v1.6 (Europe Rev 0)",
     "e421d5a0a27b89055ed5152bd67f5da4ae2f41f3": "PS2 Atmosphere v1.5.1 (USA Rev 1)",
     "b3b6ff3a3075b937c83e976e03a11f343d4b4fc7": "PS2 Atmosphere v1.5.1 (USA Rev 0)",
     "d6ecf7861b5e683602c0b6a40ada4c2e334ead92": "PS2 Atmosphere v1.5.1 (Europe Rev 1)",

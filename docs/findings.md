@@ -1261,3 +1261,58 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C]** ZIP SHA-256 `b0eeac4bdba7b01559a4f836544f415855daf1bec09cd49e14fd45f0aa4cb565`. The extracted installer passed its self-test and folder checks on all four revisions. It installed from stock, preserved backups, recognised a second run and refused v1.5, the withdrawn v1.5.1 and unknown inputs.
 
 **[C]** The [vehicle comparison](media/vehicle_shadows.png) uses the stock Xbox and PS2 runway captures and the final USA Rev 1 XBE in xemu. All three noon crops match the source pixels. The [CJ comparison](media/character_shadows.png) shows the earlier P10 change. No new physical console tests for v1.6.
+
+### 2026-12-17 — P13 daylight riot blackout (local candidate)
+
+**[C] Trigger.** The Xbox script sets `06C8 SET_LA_RIOTS` in RIOT1 at script offset `0x2762B0` and clears it at `0x298936` and `0x2990D9`. The USA Rev 1 handler at `0x8047C` writes `0x5F2768` at `0x8048F`. The outdoor location check at `0x4219B` gates the fire and smoke path near `0xF0254` and the lighting update at `0x18F2C1`. When the check passes and the day/night blend at `0x3C9DA4` is below 0.5, the Xbox reduces the multiplier at `0x3C61E0` by 0.01 per update down to 0.01. The other branch raises it by 0.01 up to 1.0.
+
+**[C] Cause.** Xbox code at `0x24C635` scales the first RGB and subtracts the integer part of `(1 - light) * 255` from both alphas, clamping at zero. The stock Xbox filter retains the base image. P2 replaces it with the first pass and adds the second pass weighted by its alpha. At noon the actual Xbox arguments at `0x24CAF5` reached `(0,0,0,2) + (166,129,60,2)`. Both contributions effectively disappeared. The HUD remained visible.
+
+**[C] PS2 reference.** SLUS-20946 v1.03 uses riot flag `0x66B88C`, area check `0x2A3510` and multiplier `0x666128`. The update at `0x4F42E4–0x4F4318` uses the same step with a 0.60 minimum. The filter path at `0x513E60–0x513FD0` scales only the first RGB. A temporary PCSX2 probe at `0x515568` recorded `(39,39,28,127) + (166,129,60,127)` during the riot.
+
+**[C] Reproduction.** Used separate xemu disc, HDD, save and EEPROM copies for each USA Rev 1 boot and an isolated PCSX2 session. Set the corresponding script flag in RAM at Grove Street, position `(2488.2, -1665.5, 13.45)`, heading 1.4309, weather 0, noon. Recorded the transition, guest clock, filter arguments, night and thermal vision toggles and recovery. Y is the mean 8-bit grayscale value in the 640 × 480 rectangle `[32,608) × [75,355)`. It excludes most HUD elements but can include part of the phone prompt. The two uncorrected mod boots independently failed the visibility check before P13. Both had a 95th percentile of zero during the riot.
+
+| Boot | Y before | Y during | Y after | During, Y < 10 | Light | Second alpha |
+|---|---:|---:|---:|---:|---:|---:|
+| Stock Xbox | 98.76 | 70.81 | 97.52 | 0.55% | 0.01 | 2 |
+| v1.5 | 90.29 | 1.24 | 88.78 | 98.51% | 0.01 | 2 |
+| v1.6 | 90.25 | 1.24 | 87.46 | 98.51% | 0.01 | 2 |
+| v1.6 + P13 | 92.28 | 74.37 | 88.92 | 1.01% | 0.60 | 254 |
+| PS2 v1.03 | 84.19 | 69.20 | 83.11 | 2.24% | 0.60 | 127 |
+
+**[C] Controls.** Disabling radiosity alone left v1.6 at Y 1.24. Temporarily skipping the ColourFilter call raised Y to 55.37 and restoring it returned Y to 1.24. With P13 temporarily removed from the running candidate, camera input moved the camera over two world units while guest time advanced from 871888 to 873930 ms. Both frames measured Y 1.22. Reinstating P13 with riots still active restored Y to 70.16.
+
+**[C] Isolated changes.** Held camera, weather and simulation time fixed at guest tick 849893 while the lighting code kept updating. Neither change gave Y 1.22. Raising only the minimum gave Y 51.01 with second alpha 153. Preserving only the second alpha gave Y 55.87 with first RGB still zero. Both changes gave Y 75.39 and a repeat gave 75.40. The candidate passed `(39,39,28,153) + (166,129,60,254)` to P2. It ignores the first alpha and uses the Xbox equivalent of PS2 alpha 127 for the second.
+
+**[C] Implementation.** `patches/p13_riot_lighting.py` requires `p2_filterblur`. The 23-byte replacement at `0x18F2F2` follows the original subtraction, clamps with scalar `maxss` against the read-only float at `0x3908B8`, stores the multiplier and resumes at `0x18F32A`, where `xmm0` is overwritten. The original step, recovery branch, fire, smoke, radiosity and render states stay intact. Three NOPs at `0x24C6A1` skip only the second alpha store in the block starting at `0x24C698`. At full light the original subtraction was zero.
+
+**[C] Runtime checks on USA Rev 1.**
+
+- With riots enabled, Y for P13 / PS2 was 38.14 / 31.30 at midnight, 44.00 / 37.48 at 05h, 73.60 / 66.07 at 06h, 64.25 / 59.31 at 07h, 74.13 / 68.58 at noon, 59.06 / 51.82 at 18h and 56.77 / 50.12 at 19h. Both multipliers settled at 1.00 for the first three times and 0.60 for the rest.
+- Night and thermal vision raised v1.6 to Y 7.50 and 35.04, each returning to 1.24 when disabled. P13 measured 43.22 and 52.70, returning to 74.38 and 74.36.
+- With the flag held on, the multiplier went from 0.60 in Grove Street to 1.00 on the LS airport runway, stayed at 1.00 in Red County and returned to 0.60 in Grove Street. Clearing the flag restored 1.00.
+- Tested the separate RIOT4 darkness effect by setting the state used by opcode `0924` (handler `0x674E7`, function `0x24C50B`, flag `0x5F4B14`, alpha `0x72FFCC`). Script values 100, 140, 180 and 200 gave Y 129.12, 89.75, 41.24 and 22.42 during riots. Clearing the effect restored 75.36.
+- Without riots, toggling P13 off and back on changed mean Y by at most 0.53 across sets at midnight, 18h and noon including a darkness control. The ordinary noon set spanned 88.92–88.95. These are sampled comparisons, not pixel identity checks.
+
+**[C] Local XeFu 1.** Independent Xenia Edge 20261207.1 Vulkan boots used the unchanged v1.6 and candidate XBEs with separate storage. Sampled the central 23–77% of window width and 21–72% of height, so compare only within this pair. Before / active / recovered Y was 76.58 / 0.00 / 76.22 for v1.6 and 78.10 / 60.87 / 76.39 for P13. Guest time advanced throughout. A separate P13 boot covered four more cycles and both vision modes. No freeze or new visual fault was observed. Frame rates varied on both builds, with median displayed FPS of 11.1 and 13.6 over the final 30 samples. This was a functional check.
+
+**[C] Build checks.** Regenerated four `orig_sha1` manifests using `rev0_map.A` for both sites, the resume address and the two data references. Capstone verified stock boundaries and emitted instructions. Applied the complete v1.6 set plus P13 to each stock XBE, including P8 only for Europe. Baselines matched the installer hashes. All builds stayed at 4,018,176 bytes and differences stayed within the two ranges. Missing P2 and overlapping writes were rejected.
+
+| Target | Clamp VA | Second alpha store VA | Changed bytes vs v1.6 | Candidate SHA-1 |
+|---|---|---|---:|---|
+| USA Rev 1 | `0x18F2F2` | `0x24C6A1` | 26 | `8484c88a127aa37c66c73722443b19c7658eadd2` |
+| USA Rev 0 | `0x18F056` | `0x24C3D2` | 26 | `bebd188b8e919161dfb435d1b1e58c8af2f22eee` |
+| Europe Rev 1 | `0x18F1BB` | `0x24C5BE` | 26 | `5869c04c43070cead4b8f547610cd4e28e56d932` |
+| Europe Rev 0 | `0x18F058` | `0x24C3F8` | 25 | `1cec0b9235e6b2288dbb3a1ead67b0b6e0c456b6` |
+
+**[C] Evidence and limits.** All 60 self-tests passed (13 generators × four revisions, seven tools and the installer). The local replay `py -B work/riot/regression.py` checks saved frames and guest measurements. Local comparisons and data are in `captures/riot/index.html` and `captures/riot/metrics.csv`. Runtime checks covered USA Rev 1 and the PS2 reference. No suitable late-game save was available for full runs of *Los Desperados* or *End of the Line*. No physical console test, installer change or publication.
+
+**[S]** The reproduced failure fits the reported loss of the world image during the final missions. The player's version and platform are unknown. The separate P9 vehicle reflection report remains open.
+
+### 2026-12-17 — v1.6.1 release checks
+
+**[C]** All four release XBEs match the P13 candidates above byte for byte. All 60 self-tests passed with the repository version of the PCSX2 helper. The [blackout comparison](media/riot_blackout_fix.png) shows v1.6 and v1.6.1. The [three-way comparison](media/los_santos_riots.png) shows stock Xbox, PS2 and v1.6.1. Every 640 × 480 panel matches its original capture pixel for pixel.
+
+**[C]** Decoded all 12 patches and compared each full output to the expected XBE or disc image. USA Rev 0 and both European revisions used original discs. For USA Rev 1, the original XBE at sector 348678 and synthetic data elsewhere reproduced the published v1.6 ISO and XISO patches exactly before the v1.6.1 checks. An original USA Rev 1 disc remains unverified.
+
+**[C]** ZIP SHA-256 `68ab87956183946d9fab30e7cdce4aa1251c1ab343b1ba9ae0b6acfd10a3e0ea`. The extracted installer passed folder and small XDVDFS image tests on all four revisions. It preserved backups, recognised a second run, and refused v1.5, v1.5.1, v1.6 and unknown XBEs in the folder tests. Gameplay evidence is unchanged from the P13 tests above.

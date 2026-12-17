@@ -1,0 +1,21 @@
+{
+  "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
+  "name": "P13 Riot lighting and colour filter",
+  "requires": [
+    "p2_filterblur.eu1"
+  ],
+  "patches": [
+    {
+      "va": "0x18f1bb",
+      "orig_sha1": "720d7b1926510fd02be0f238d78bafea9b1ebe4e",
+      "new": "f30f5f0528093900f30f110540623c00eb269090909090",
+      "note": "Clamp daylight riot lighting at the PS2 minimum of 0.60"
+    },
+    {
+      "va": "0x24c5be",
+      "orig_sha1": "3416633a06bfa4f68bf2194b68fe210de1b4b7f9",
+      "new": "909090",
+      "note": "Keep the second ColourFilter alpha during the riot fade"
+    }
+  ]
+}
