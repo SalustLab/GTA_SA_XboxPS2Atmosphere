@@ -2,6 +2,10 @@
 
 This page tracks shipped changes, open questions and testing gaps. The ideas below are suggestions for future work. See [the lab notes](findings.md) for test results and [the project plan](PLAN.md) for the original scope.
 
+## Next up
+
+**Restore the PS2 lunar cycle on Xbox.** First, investigate how SilentPatch restores moon phases in the PC version of San Andreas. Compare the moon on PS2 and stock Xbox across the same in-game dates, then check how to reproduce the PS2 behaviour in `default.xbe`.
+
 ## Shipped in [v1.6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6)
 
 - **Police bribe star ([#4](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/4)).** P11 restores the [bright yellow highlight](media/bribe_star.png) without changing other pickups.
