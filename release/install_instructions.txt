@@ -1,7 +1,8 @@
-PS2 Atmosphere v1.5 for GTA San Andreas (Xbox, USA / Europe) - quick install
+PS2 Atmosphere v1.6 for GTA San Andreas (Xbox, USA / Europe) - quick install
 ==============================================================================
 
-Upgrading from v1.0 through v1.4? Restore your original XBE or image first.
+Upgrading from an earlier version, including the withdrawn v1.5.1?
+Restore your original XBE or image before applying v1.6.
 
 1. Find your version
    Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3):

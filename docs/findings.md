@@ -1253,3 +1253,11 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C]** The explicit-argument regression check rejected all four previous 7/8 builds for reading saved EBP at `[ebp+0x78]`. Applied the candidate to the P12 generator and regenerated the four JSONs. Each JSON and each integrated XBE now matches its lab counterpart byte for byte, including the SHA-1 values in the table above. The builds used stock inputs, P2 through P12 including P2b and P2c, and P8 only on Europe. All retained 4,018,176 bytes. The check passed for both winding calls on every revision. Only the caller and volume filter changed relative to the previous calibrated XBEs.
 
 **[C]** All 56 `--selftest` runs passed (12 generators × 4 revisions, seven tools and the installer). Xdelta 3.1.0 exercised both synthetic ISO decode paths and rejected the incorrect sources. The emulator results above apply to the identical USA Rev 1 binary. This integration check did not rerun the emulators or test physical hardware.
+
+### 2026-12-17 — v1.6 release checks
+
+**[C]** The four release builds match the integrated P12 hashes above. All 56 self-tests passed with the release installer and the repository version of the PCSX2 helper. All 12 xdelta patches decoded successfully. Compared each decoded disc image in full against its source with only the XBE replaced. USA Rev 0 and both European revisions used original discs. USA Rev 1 used a stock XBE at sector 348678 and a synthetic layout matching the published v1.5 disc patches. Its original disc remains unverified.
+
+**[C]** ZIP SHA-256 `b0eeac4bdba7b01559a4f836544f415855daf1bec09cd49e14fd45f0aa4cb565`. The extracted installer passed its self-test and folder checks on all four revisions. It installed from stock, preserved backups, recognised a second run and refused v1.5, the withdrawn v1.5.1 and unknown inputs.
+
+**[C]** The [vehicle comparison](media/vehicle_shadows.png) uses the stock Xbox and PS2 runway captures and the final USA Rev 1 XBE in xemu. All three noon crops match the source pixels. The [CJ comparison](media/character_shadows.png) shows the earlier P10 change. No new physical console tests for v1.6.
