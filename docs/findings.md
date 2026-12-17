@@ -1165,3 +1165,91 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C]** All 12 deltas decoded with xdelta3. Each XBE matched the expected build. The full ISO and XISO outputs matched their sources byte for byte outside the XBE. USA Rev 0 and both European revisions used original disc dumps. For USA Rev 1 we used the original XBE at sector 348678 and synthetic data elsewhere, as in v1.5. Both previous disc deltas were reproduced exactly and decoded before testing the new ones. An original USA Rev 1 disc remains unverified.
 
 **[C]** The test archive contained 12 deltas, two guides and two Python files. SHA-256 `c7886eb35570cbd5ad0f792f5b3c3d6433668deeb3ee7fbb9fefcab6c2179148`. The extracted installer passed its self-test and folder tests for all four revisions. It rejected v1.5 and invalid inputs, installed from stock, detected a second run and preserved existing backups.
+
+## 2026-12-16 — P12 vehicle stencil opacity (#5, development)
+
+**[C] Routing, USA Rev 1.** The vehicle path sets DL to 2 at `0x25E7CD`. The allocator writes DL to node +6 at `0x25EBC9`. Both winding draws in `0x25E047` call `0x25E2C0` on the list at `0x5F4BB8`. Stock combines scenery (1) and vehicles (2) before applying `(ShadowStrength * 50) >> 8` at `0x25E22F`. P10 changes gradient maps on a separate path. A scripted vehicle replica on the gradient path still uses P10.
+
+**[C] Implementation.** P12 scans for a type 2 node with vertices. If found, both winding draws first select vehicles. The filter at `0x25E2FD` runs after saving the next link and before either triangle batch. EBP carries the kind, saved by the volume callee at `[ebp+0x78]`. The vehicle rectangle uses stencil pass ZERO to consume the mask. Scenery runs once with KEEP and stock opacity. The list, selection distance, vertex data and P10 stay intact. Each class retains Xbox geometry. Mixed scenes cost one more full-screen composite.
+
+**[C] Intensity.** In the PCSX2 USA v1.03 runway captures the Stretch (409) used the static car texture with the current shadow strength at all three hours. P12 passes this value directly to vehicle alpha. Pixel contrast served only as a measurement. At `0x25E279` in xemu the two alphas matched the table. Both windings ran per class. EBX, ESI, EDI, EBP and ESP matched across entry and return. With only models 1290 and 4990 present, the sole noon composite used alpha 46.
+
+| Hour | Vehicle / scenery alpha | PS2 contrast | Xbox P10 + P11 | With P12 |
+| --- | --- | --- | --- | --- |
+| 12:00 | 236 / 46 | 81.71% | 13.84% | 93.20% |
+| 18:00 | 128 / 25 | 43.18% | 5.59% | 48.01% |
+| 00:00 | 200 / 39 | 76.90% | 16.67% | 71.64% |
+
+**[C] Reproduction.** Separate USA Rev 1 xemu boots used v1.5 + P10 + P11 and the same build plus P12, weather 0. Compare the 51 × 5 windows centered at x=206, y=285/299 on Xbox and 289/305 on PS2 at 640 × 480. Contrast is 100 × (1 − mean shadow luma / mean pavement luma). Discarded a run of off-screen window captures with a stale loading image. On the stationary camera, temporarily forcing the original vehicle weight while keeping the split changed noon contrast from 92.77% to 13.52%. Restoring P12 gave 93.20%.
+
+**[C] Controls and limits.** A 10 × 10 scenery sample at (190,140) in Grove Street stayed at Y′ 83.89 with the merged control, the split at weight 50 and P12. Disabling scenery opacity raised it to 99.02. At midnight the NRG-500 headlight remained visible as its shadow darkened. The Romero, BMX, grounded Hydra and grounded Hunter also had vehicle volumes. The Stretch retained 750 vertices at 50.43 horizontal units and left the list by 54.53 in both Xbox runs. That records membership only. Flight, physical hardware and XeFu remain unverified.
+
+**[C] Visual difference.** P12 is darker than PS2 at noon and 18:00. Beside the Stretch at noon, the 9 × 7 samples centered at (410,387) under the car and (235,387) where CJ's projection crosses it measured Y′ 4.10 and 0.94 with P12, 51.36 and 19.84 with the original vehicle weight, and 10.93 and 12.00 on PS2. The overlap is nearly black. The missing CJ shadow on the sloped canal approach also occurs on stock Xbox and remains a separate issue.
+
+**[C] Integrated builds.** Append `p12_vehicle_shadows` with the matching revision suffix to the development patch list. All four in-place applications retained 4,018,176 bytes. The three non-reference builds received static checks only.
+
+| Revision | SHA-1 of v1.5 + P10 + P11 + P12 |
+| --- | --- |
+| USA Rev 1 | `2fe66bc5a4abf94386e824836aafa9ae231f794a` |
+| USA Rev 0 | `970afc48746bf903b78569fba8589fb3d1b4687f` |
+| Europe Rev 1 | `614b64df8de9d19deaa53e7feb179dccbe39c86f` |
+| Europe Rev 0 | `0cfef3e20bcaee474bda781be6e1a7477e5dcb88` |
+
+### P12 calibration and XeFu 1 check — 2026-12-16
+
+**[C]** On xemu USA Rev 1, switched the 25-byte alpha block in guest RAM with the camera held fixed for each series. The original 100% frames remain archived. The table uses new 100% controls to match the camera, weather and pavement of the two candidates. Contrast windows and edge samples follow the method above. The replay camera differs slightly from the earlier run and traffic varies. A stale intersection capture was discarded.
+
+| Measurement | PS2 | 100% control | 7/8 | 13/16 |
+| --- | ---: | ---: | ---: | ---: |
+| Runway noon | 81.71% | 93.22% | 80.02% | 73.58% |
+| Runway 18:00 | 43.18% | 48.12% | 41.05% | 37.86% |
+| Runway midnight | 76.90% | 71.24% | 63.18% | 59.06% |
+| Edge car Y′ | 10.93 | 4.09 | 11.88 | 15.81 |
+| Edge overlap Y′ | 12.00 | 0.98 | 4.24 | 6.42 |
+
+**[C]** Selected 7/8 for the smaller daytime errors and stronger night shadow. The intersection remains dark and the geometry still has a hard edge. The patch multiplies by 7, shifts left by 5 and shares the final shift right by 8 with scenery (50/256). Each integrated XBE matches the prior build outside the 25 bytes starting at USA Rev 1 `0x25E22F` or its mapped equivalent. No asset changes.
+
+| Revision | Integrated SHA-1 with 7/8 |
+| --- | --- |
+| USA Rev 1 | `b94614e9827359d30826e7efa733effdd7763ec9` |
+| USA Rev 0 | `b04ac26191fcb824ffa24c8c209ac1fc57fb91f9` |
+| Europe Rev 1 | `715da556a308e4c64dd455e6d8d8ae9b50f4078b` |
+| Europe Rev 0 | `f017961e76d74317763951d219c53d75823dc092` |
+
+**[C] XeFu 1 visual check failed.** Xenia Edge 20261207.1 loaded `GAME:\xefu.xex` and the final USA Rev 1 XBE, loaded a save and reached outdoor gameplay on Vulkan FBO and FSI. Both kinds of stencil volume had vertices at noon with strength 236. No convincing vehicle shadow was visible beneath the sampled cars. CJ's map was visible. Scenery stencil coverage could not be confirmed independently. The same vehicle symptom occurred on Vulkan FBO with both the 100% build and v1.5 + P10 + P11 without P12. D3D12 failed graphics initialization before gameplay. **[H]** The cause of the missing stencil output remains open.
+
+### 2026-12-17 — XeFu 1 drops both stencil classes in P12 (#5)
+
+**[C] Stock first.** Xenia Edge 20261207.1, XeFu 1, USA Rev 1, isolated copies of the game and storage. The first launch used the unmodified retail XBE (`10efb868f13d6944aa6684a52cac5156393f14c5`). Both retail and v1.5 + P10 + P11 (`e421d5a0a27b89055ed5152bd67f5da4ae2f41f3`) produced measurable vehicle and scenery shadows. This resolves the earlier visual ambiguity about the control without P12. Rebuilding that control and adding only P12 reproduced the calibrated XBE above. Two separate boots of that XBE lost both projections.
+
+**[C] Measurement.** Hold time and camera fixed per series at noon, weather 0, strength 236, quality 3, depth 32. Capture normally, temporarily zero only the selected model's volume counts at node + `0x0C` in guest RAM for three samples, then stop forcing and capture again. Verify the counts before, during and after. At 1280 × 762 sample the runway Stretch (409, 750 vertices) at [325,474) × [482,490) and the Grove Street pole shadow on a facade (1308, 3,222 vertices across nodes) at [410,420) × [290,300). Darkening is 100 × (1 − mean of the two normal Y′ samples / median of the suppressed samples) at the same pixels within each run. Adjacent controls varied by less than 0.5% in magnitude. This measures the final image after processing. It differs from the xemu pavement contrast above.
+
+| USA Rev 1, Vulkan | Stretch | Pole |
+| --- | ---: | ---: |
+| Retail, FBO | 19.56% | 14.63% |
+| v1.5 + P10 + P11, FBO | 23.80% | 19.00% |
+| P12 at 7/8, FBO | 0.01% | 0.04% |
+| P12 at 7/8, FBO, fresh boot | −0.01% | 0.18% |
+| Explicit argument, FBO | 91.00% | 21.13% |
+| Explicit argument, FSI | 92.47% | 19.91% |
+
+**[C] Cause.** In the uninstrumented calibrated build, the 128-byte x86 window beginning at `0x25E2C0` matched the XBE in emulated physical memory. Located the corresponding XeFu PowerPC block via its guest entry address. The earlier virtual-address read failed and was not used. P12 assigns EBP = 2 for vehicles and 1 for scenery. The volume function saves EBP and sets its frame base 0x78 bytes below the saved value. XeFu saves and restores that register in native PowerPC order (`stwu` at block +0x00 and `lwz` at +0x678). The P12 data read at `0x25E2FD` uses `[ebp+0x78]` and translates to a byte-reversing `lwbrx` at +0x6C. The resulting values are `0x02000000` and `0x01000000`. The low byte is zero in both cases. The compare at `0x25E300` against node + 6 fails and the branch at `0x25E303` advances to `0x25E5DE` before either triangle path. Both rectangle colors (alpha 206 and 46 at `0x5E5FE0`) were observed even though the stencil received no matching volumes.
+
+**[C] Discriminating test.** A byte load at +0x78 still failed. Changing only its displacement to +0x7B restored 91.02% vehicle and 20.02% pole darkening. Excluded one suppressed vehicle sample whose count had regenerated. The two translations used `lbz` at the respective offsets. The +0x7B probe depends on the byte order of this translation and would read the wrong byte on x86. Adding debug counters also changed the result. Use the intact build for translation evidence.
+
+**[C] Lab candidate only.** Pass the kind as an ordinary stack argument to both winding calls, balance ESP after each and read `[ebp+0x80]` in the callee. XeFu emits matching `stwbrx` and `lwbrx`. Vehicle 7/8 and scenery 50/256, P10, P11, distance and assets stayed unchanged. On xemu USA Rev 1, breakpoints confirmed both calls per kind, explicit argument values, exit ESP and callee-saved registers, and alpha pairs 206/46, 112/25 and 175/39. Runway contrast at noon, 18:00 and midnight was 80.29%, 41.69% and 63.78%, respectively. The previous 7/8 captures measured 80.02%, 41.05% and 63.18%.
+
+| Revision | Lab candidate SHA-1 |
+| --- | --- |
+| USA Rev 1 | `cc1766fb6e834df8b82c78e18776e03333707944` |
+| USA Rev 0 | `f847e4cbd8974af7721945c74f76f4f5e7109717` |
+| Europe Rev 1 | `60ed11f7510d4d855bdcc48b5b6db160fa8ddaa4` |
+| Europe Rev 0 | `6fc1463ec29d51cefff35f7107315d162096fc98` |
+
+**[C] Scope.** Four candidate generator self-tests and integrated patch applications passed, all at 4,018,176 bytes. Differences from the calibrated builds stayed inside the two P12 ranges [`0x25E110`, `0x25E19C`) and [`0x25E2FD`, `0x25E337`) or their mapped equivalents. Runtime verification covers USA Rev 1 only. No physical console test or new D3D12 run. The candidate remains separate from the working P12 generator and JSONs. CJ overlap remains a separate issue.
+
+### 2026-12-17 — P12 explicit argument integrated in the working tree (#5)
+
+**[C]** The explicit-argument regression check rejected all four previous 7/8 builds for reading saved EBP at `[ebp+0x78]`. Applied the candidate to the P12 generator and regenerated the four JSONs. Each JSON and each integrated XBE now matches its lab counterpart byte for byte, including the SHA-1 values in the table above. The builds used stock inputs, P2 through P12 including P2b and P2c, and P8 only on Europe. All retained 4,018,176 bytes. The check passed for both winding calls on every revision. Only the caller and volume filter changed relative to the previous calibrated XBEs.
+
+**[C]** All 56 `--selftest` runs passed (12 generators × 4 revisions, seven tools and the installer). Xdelta 3.1.0 exercised both synthetic ISO decode paths and rejected the incorrect sources. The emulator results above apply to the identical USA Rev 1 binary. This integration check did not rerun the emulators or test physical hardware.

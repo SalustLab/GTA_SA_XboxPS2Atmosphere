@@ -1,0 +1,48 @@
+{
+  "xbe_sha1": "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d",
+  "name": "P12 Vehicle stencil shadows",
+  "patches": [
+    {
+      "va": "0x25dd8c",
+      "orig_sha1": "2bf8d76056c884dcbb9ca2e21b77254c4439a0f7",
+      "len": 161,
+      "new": "31f631db4389dda178495f0085c0741280780602750683780c007f058b4014ebeb458b3d40dc75006a006a08ffd76a016a15ffd76a016a07ffd76a006a0effd76a006a01ffd76a016a0cffd76a016a0affd76a026a0bffd783c4406aff6a1bffd76aff6a1cffd76a086a19ffd76a016a16ffd76a016a17ffd76a016a18ffd76a006a1affd76a016a06ffd783c4406a025f90909090909090909090909090909090",
+      "note": "Select vehicle volumes first when present, then scenery"
+    },
+    {
+      "va": "0x25de41",
+      "orig_sha1": "e5ea57e6b511211ab4cc012c12e40f5fc1684e5b",
+      "len": 140,
+      "new": "8d442420c700000000ff55e8a001000083c4046a086a17ff1540dc75006a026a14ff1540dc75008d442430c700000000ff55e87901000083c4046a006a0cff1540dc75006a016a08ff1540dc75006a016a06ff1540dc75006a006a15ff1540dc750083c4406a026a07ff1540dc75006a026a14ff1540dc75006a006a08ff1540dc7500909090909090909090",
+      "note": "Pass the volume kind explicitly to both windings"
+    },
+    {
+      "va": "0x25df4a",
+      "orig_sha1": "02aa629c8b16cd17a44f3a0efec2feed43937642",
+      "len": 1,
+      "new": "55",
+      "note": "Consume vehicle stencil pixels before scenery"
+    },
+    {
+      "va": "0x25df60",
+      "orig_sha1": "46a846d728fbd572061d1a49050c528710d57f8f",
+      "len": 25,
+      "new": "39fd75086bc007c1e005eb036bc032c1f808c1e01889442418",
+      "note": "Vehicle ShadowStrength at 7/8, scenery at 50/256"
+    },
+    {
+      "va": "0x25dfaf",
+      "orig_sha1": "b0baa1abb2548f5c8bd2805c2b7ac31e701b099f",
+      "len": 53,
+      "new": "39fd75094d83c40ce9f2fdffff8b3d40dc7500566a15ffd7536a08ffd7536a06ffd7566a0cffd76a026a07ffd76a026a14ffd79090",
+      "note": "Run scenery once and restore the six stock exit states"
+    },
+    {
+      "va": "0x25e02e",
+      "orig_sha1": "12e8ad179e3ef2147891ee4df3a28e07801cc91e",
+      "len": 58,
+      "new": "8b85800000003846060f85d20200008b460c6a06995ff7ff8b4e1031db894d6489c785ff0f8eb40100008b5d740fcbc1cb089090909090909090",
+      "note": "Filter by kind before batching, pack RGBA as ARGB"
+    }
+  ]
+}
