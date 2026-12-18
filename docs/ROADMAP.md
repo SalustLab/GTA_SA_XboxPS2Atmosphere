@@ -6,9 +6,9 @@ This page tracks shipped changes, open questions and testing gaps. The ideas bel
 
 **Restore the PS2 lunar cycle on Xbox.** First, investigate how SilentPatch restores moon phases in the PC version of San Andreas. Compare the moon on PS2 and stock Xbox across the same in-game dates, then check how to reproduce the PS2 behaviour in `default.xbe`.
 
-## Prepared locally for v1.6.2
+## Shipped in [v1.6.2](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.2)
 
-- **Vehicle shadows ([#6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6)).** P12 restores Xbox shadow strength on the bodywork and keeps the darker shadow on the ground. Compare the Camper [before](media/vehicle_lighting_before.png) and [after](media/vehicle_lighting_after.png).
+- **Vehicle shadows.** P12 restores Xbox shadow strength on the bodywork and keeps the darker shadow on the ground. Compare the Camper [before](media/vehicle_lighting_before.png) and [after](media/vehicle_lighting_after.png). We closed [mkardi's report (#6)](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6#issuecomment-7841295353) after publishing v1.6.2 on 18 December 2026.
 - **White paint and reflections.** NKane reported a brown cast on white cars. The Stretch tests isolated a separate lighting problem. P9 now prevents negative diffuse light from cancelling ambient light and highlights. The reflection maps and their camera response stay intact. The exact angle from NKane's report remains unverified.
 
 ### Shadow checks completed without a patch
