@@ -8,7 +8,8 @@ from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from keystone import KS_ARCH_X86, KS_MODE_32, Ks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from rev0_map import A, SHA1, XBE, XBES, offset, write_json  # noqa: E402
+from rev0_map import A, SHA1, SUFFIX, XBE, XBES, offset, write_json  # noqa: E402
+from xbe_patch import apply, load_entries  # noqa: E402
 
 VA_SPEC_BLOCK = A(0x169059)
 VA_SPEC_END = A(0x169083)
@@ -21,14 +22,11 @@ VA_SPEC_OFF_GLOBAL = A(0x3CA35C)
 VA_VEH3_HANDLE = A(0x5F296C)
 VA_ONE_F = A(0x39087C)
 
-# NV2A VSH diffuse*0.5 instruction w2 VAs (veh3 ins 15, veh4 ins 19, veh5 ins 15)
-VSH_DIFF_W2 = (
-    (0x3CA8A4 + 8, "veh3 ins 15 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"),
-    (0x3CAB0C + 8, "veh4 ins 19 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"),
-    (0x3CAD84 + 8, "veh5 ins 15 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"),
-)
-W2_ORIG = 0x45541800             # b_swz = 0xAA (zzzz)
-W2_NEW = 0x44AA1800              # b_swz = 0x55 (yyyy)
+# NV2A MAC words 1 and 2. P9 used MUL by c[32].y (one), which
+# also doubled the negative contribution on panels facing away from
+# the sun. MAX against c[32].x (zero) leaves positive diffuse at unity.
+DIFFUSE = ((0x3CA8A4, "veh3"), (0x3CAB0C, "veh4"), (0x3CAD84, "veh5"))
+DIFFUSE_MAX = struct.pack("<2I", 0x0150001A, 0x44001800)
 
 K_ENV = 1.5                      # PS2 192/128
 K_SPEC = 0.75 / (0.7 * 0.5)      # ~2.142857f -> c14(0.7) * 0.5 * K_SPEC = 0.75 * spec * lightmult
@@ -83,10 +81,9 @@ def verify_stock(xbe):
     assert ins[0].mnemonic == "movss" and "ebp - 0x10" in ins[0].op_str
     assert any(i.mnemonic == "mulss" and f"{A(0x390de0):#x}" in i.op_str for i in ins)
 
-    # Verify veh3/4/5 diffuse*0.5 w2 dwords
-    for va, _ in VSH_DIFF_W2:
-        w2, = struct.unpack("<I", read(xbe, shader_word(xbe, va), 4))
-        assert w2 == W2_ORIG, f"{va:#x}: got {w2:#x}, expected {W2_ORIG:#x}"
+    for va, name in DIFFUSE:
+        words = struct.unpack("<4I", read(xbe, shader_word(xbe, va), 16))
+        assert words == (0, 0x0050001A, 0x45541800, 0x2E400000), name
 
 
 def build(xbe):
@@ -166,8 +163,9 @@ def build(xbe):
     add_patch(VA_ENV1_TFAC, env1_hook, "Per-material envData->shininess (1.5*shininess*lightmult) for EnvMap1/2")
     add_patch(VA_ENV2_START, cave_full, "EnvMap2 additive reuse (MULTIPLYADD) + scalar-SSE reflection helpers")
 
-    for va, note in VSH_DIFF_W2:
-        add_patch(shader_word(xbe, va), struct.pack("<I", W2_NEW), note)
+    for va, name in DIFFUSE:
+        add_patch(shader_word(xbe, va) + 4, DIFFUSE_MAX,
+                  f"{name} diffuse MAX r4.xyz, r4.xyzz, c[32].xxxx")
 
     # Return metadata for selftest verification too
     code_regions = [
@@ -205,6 +203,16 @@ def main():
     doc, regions = build(XBE.read_bytes())
     audit_code_regions(regions)
     if "--selftest" in sys.argv:
+        entries, digest = load_entries([Path(__file__).with_suffix(SUFFIX + ".json")])
+        assert [(a, h, b) for a, h, b, _ in entries] == [
+            (int(p["va"], 16), p["orig_sha1"], bytes.fromhex(p["new"])) for p in doc["patches"]]
+        stock = XBE.read_bytes()
+        patched = apply(stock, entries, digest)
+        assert len(patched) == len(stock)
+        for va, name in DIFFUSE:
+            w0, w1, w2, w3 = struct.unpack("<4I", read(patched, shader_word(stock, va), 16))
+            assert (w0, w3) == (0, 0x2E400000)  # same output register and write mask
+            assert (w1 >> 21) & 15 == 10 and (w2 >> 17) & 255 == 0, name  # MAX, xxxx
         print(f"P9 OK ({len(doc['patches'])} edits)")
     else:
         print(write_json(__file__, doc))

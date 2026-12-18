@@ -21,22 +21,22 @@
       "note": "EnvMap2 additive reuse (MULTIPLYADD) + scalar-SSE reflection helpers"
     },
     {
-      "va": "0x3ca90c",
-      "orig_sha1": "f87b620581d348c2333357ec0f256d08f1a8a160",
-      "new": "0018aa44",
-      "note": "veh3 ins 15 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"
+      "va": "0x3ca908",
+      "orig_sha1": "5ec562fc40a170d6091bf8070181eaf301e6e533",
+      "new": "1a00500100180044",
+      "note": "veh3 diffuse MAX r4.xyz, r4.xyzz, c[32].xxxx"
     },
     {
-      "va": "0x3cab74",
-      "orig_sha1": "f87b620581d348c2333357ec0f256d08f1a8a160",
-      "new": "0018aa44",
-      "note": "veh4 ins 19 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"
+      "va": "0x3cab70",
+      "orig_sha1": "5ec562fc40a170d6091bf8070181eaf301e6e533",
+      "new": "1a00500100180044",
+      "note": "veh4 diffuse MAX r4.xyz, r4.xyzz, c[32].xxxx"
     },
     {
-      "va": "0x3cadec",
-      "orig_sha1": "f87b620581d348c2333357ec0f256d08f1a8a160",
-      "new": "0018aa44",
-      "note": "veh5 ins 15 diffuse scale c[32].z -> c[32].y (0.5 -> 1.0)"
+      "va": "0x3cade8",
+      "orig_sha1": "5ec562fc40a170d6091bf8070181eaf301e6e533",
+      "new": "1a00500100180044",
+      "note": "veh5 diffuse MAX r4.xyz, r4.xyzz, c[32].xxxx"
     }
   ]
 }

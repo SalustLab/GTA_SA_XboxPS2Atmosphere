@@ -1,10 +1,13 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.6.1
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.6.2
 
-v1.6.1 fixes the black screen during the Los Santos riots near the end of the story. The streets still get darker, as they do on PS2. [See the fix and compare all three versions](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1).
+v1.6.2 fixes the heavy shadow that could cover the side of a vehicle and the brown cast that could show up on white paint. Cars keep their moving Xbox reflections and cast the same dark shadow on the road as in v1.6.
+
+**Upgrading from v1.6.1 or earlier?** Restore the original `default.xbe` or disc image before applying v1.6.2. This package includes the previous fixes.
 
 ## Other features
 
-- Darker shadows under CJ and vehicles, with the original Xbox shadows on scenery.
+- The [Los Santos riots fix from v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1) keeps the streets visible near the end of the story.
+- Darker shadows under CJ and vehicles. Vehicle bodies and scenery keep the original Xbox shadow strength.
 - The bright yellow highlight on the police bribe star.
 - Xbox vehicle reflections with PS2 paint and highlight settings.
 - The PS2 colour filter, including the warm orange or green tint from `timecyc.dat`. The filter stays on during high-speed blur.
@@ -45,13 +48,18 @@ The patches are in four folders, one per version, with the same three files in e
 
 The disc patches require the Redump layout. We checked both formats against original USA Rev 0 and European disc images. For USA Rev 1 we used the original XBE and synthetic data for the rest of the disc.
 
-A patch for another version is rejected with *"checksum mismatch"*, so trying the wrong folder does no harm.
-
 1. Open your xdelta patcher (Delta Patcher, xdelta UI, or any other). For `default.xbe` a web patcher such as [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) also works; the ISOs are too big for a browser.
 2. **Original file:** your file. **Patch file:** the matching `.xdelta`.
-3. Apply. Keep the original somewhere safe.
+3. Save the output to a new file. Keep the original somewhere safe.
 
-If you patched `default.xbe`, put the patched file back in the game folder. The patched XBE has SHA1 `8484C88A127AA37C66C73722443B19C7658EADD2` (USA Rev 1), `BEBD188B8E919161DFB435D1B1E58C8AF2F22EEE` (USA Rev 0), `5869C04C43070CEAD4B8F547610CD4E28E56D932` (Europe Rev 1) or `1CEC0B9235E6B2288DBB3A1EAD67B0B6E0C456B6` (Europe Rev 0).
+If you patched `default.xbe`, check its SHA1 before putting it back in the game folder.
+
+| Version | Patched `default.xbe` SHA1 for v1.6.2 |
+|---|---|
+| USA Rev 1 | `EE0F1B06BB02643CEB581BFD9D468254F3A66068` |
+| USA Rev 0 | `85F3590C9EFFCB5B193D7AC8733FD1B7F6438E4D` |
+| Europe Rev 1 | `12B93CD7E127D7BE0ACA3954115718C0BAB3F9A6` |
+| Europe Rev 0 | `0B60F7CB9DDAF3068C874874A6AF292FF17A09F9` |
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -75,11 +83,11 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 - **A folder:** `default.xbe` is patched and the original is kept as `default.xbe.bak`.
 - **An `.iso` / `.xiso`:** a full copy is saved as `<name>.iso.bak` first, so you need as much free space as the image takes. Then `default.xbe` is patched inside the image.
 
-The script tells the four versions apart by the SHA1 of `default.xbe` and uses the matching patch. It checks the file before it writes anything and checks the result afterwards. An existing `.bak` is never overwritten. Running it again only reports `already patched`.
+The script selects the patch by the SHA1 of `default.xbe`. It verifies the patched XBE's size and SHA1 before writing to your game. It preserves any existing `.bak`. Running it again on v1.6.2 reports `already patched`.
 
 ## Upgrading from an earlier version
 
-Restore the original `default.xbe` or disc image from your backup, then apply v1.6.1. This also applies if you installed v1.6 or the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
+If you used the script, copy the original `default.xbe.bak` over `default.xbe`, or restore the matching `.iso.bak` or `.xiso.bak` for a disc image. Apply v1.6.2 once to that original. This also applies to the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
 
 ## Options
 
@@ -98,4 +106,6 @@ Put the original `default.xbe` back: rename `default.xbe.bak` → `default.xbe`,
 
 The PS2 rendering behaviour follows aap's [SkyGfx](https://github.com/aap/skygfx) research and the [gta-reversed](https://github.com/gta-reversed/gta-reversed) project. The Xbox patches are original x86 code.
 
-Thanks to NKane for reporting the black screen during the Los Santos riots and for reproducing the Xbox 360 freeze that Rod-96 reported in earlier versions. Thanks to CHA0SHACKER for suggesting darker shadows and sending screenshots of the border lines, and to mkardi for spotting the dim police bribe star and the colour change at speed.
+Thanks to mkardi for the [vehicle shadow screenshots](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6) and to NKane for reporting the brown cast on white cars.
+
+NKane also reported the black screen during the Los Santos riots and reproduced the Xbox 360 freeze first reported by Rod-96. CHA0SHACKER suggested darker shadows and sent screenshots of the border lines. mkardi also spotted the dim police bribe star and the colour change at speed.

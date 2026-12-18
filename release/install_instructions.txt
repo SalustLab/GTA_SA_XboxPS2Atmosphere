@@ -1,8 +1,9 @@
-PS2 Atmosphere v1.6.1 for GTA San Andreas (Xbox, USA / Europe) - quick install
+PS2 Atmosphere v1.6.2 for GTA San Andreas (Xbox, USA / Europe) - quick install
 ==============================================================================
 
-Upgrading from an earlier version, including the withdrawn v1.5.1?
-Restore your original XBE or image before applying v1.6.1.
+Upgrading from v1.6.1 or earlier, including the withdrawn v1.5.1?
+Restore your original XBE or image before applying v1.6.2.
+This package includes all previous fixes.
 
 1. Find your version
    Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3):
@@ -39,7 +40,10 @@ Restore your original XBE or image before applying v1.6.1.
        py apply_patch.py "E:\Games\GTA San Andreas"
        py apply_patch.py "GTA San Andreas.iso"
 
-Only default.xbe changes; stream.ini and the rest stay untouched.
+4. Check the patched default.xbe SHA1 against the v1.6.2 table in README.md.
+   Keep your original backup. Restore it to uninstall the patch.
+
+Only default.xbe changes. The game keeps your existing stream.ini and other files.
 Needs a modded Xbox or an emulator (xbased / xemu / Xenia Edge + XeFu; the patched XBE is not retail-signed).
 The Europe patch is region-free: it runs on any console region.
 Full guide: README.md

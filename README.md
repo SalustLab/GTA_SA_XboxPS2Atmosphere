@@ -32,6 +32,16 @@
 
 ---
 
+## Vehicle lighting and shadows in v1.6.2
+
+At some camera angles, the whole side of a car could go almost black. Look at the Camper's doors and wheels in these xemu captures, then compare the shadow on the runway.
+
+| v1.6.1 | v1.6.2 |
+|:---:|:---:|
+| ![The shaded side of the Camper is almost black at 13:04.](docs/media/vehicle_lighting_before.png) | ![The doors and wheels are visible again. The shadow on the runway stays dark.](docs/media/vehicle_lighting_after.png) |
+
+Two things were happening. The stronger shadow introduced in v1.6 could fall on the bodywork, and the lighting on panels facing away from the sun could make white paint look brown. v1.6.2 restores the original Xbox shadow strength on the bodywork and fixes the lighting on those panels. Reflections still move with the camera, and the paint still picks up the colour of the sky.
+
 ## Los Santos riots fix in v1.6.1
 
 During the riots near the end of the story, the screen could fade to black while the radar and clock stayed visible. You could still move CJ, but you couldn't see where you were going in *Los Desperados* or *End of the Line*.
@@ -146,7 +156,7 @@ You need **your own** copy of GTA San Andreas, **USA** or **Europe**, either rev
 
 **With any xdelta GUI (easiest):**
 
-1. Grab **`SA-PS2Atmosphere-v1.6.1.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/latest) and unzip it.
+1. Unzip **`SA-PS2Atmosphere-v1.6.2.zip`**. Published builds are listed under [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases).
 2. Open your xdelta patcher (Delta Patcher, xdelta UI, any of them) and pick the patch that matches your file:
 
    | Your file | Patch (in your version's folder: `GTA SA (USA) Rev 1`, `GTA SA (USA) Rev 0`, `GTA SA (Europe) Rev 1` or `GTA SA (Europe) Rev 0`) |
@@ -166,23 +176,23 @@ py apply_patch.py "D:\Games\GTA San Andreas"
 py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 ```
 
-Before it writes a single byte, the script checks `default.xbe` and keeps the original as `.bak` (a full copy for an ISO). Afterwards it verifies the result.
+The script identifies your original `default.xbe` by SHA1 and verifies the patched file's size and SHA1 before writing to the game. It saves a `.bak` first (a full copy for a disc image) and preserves any existing backup.
 
-Upgrading from an earlier release, including the withdrawn v1.5.1? Restore your original `default.xbe` or image before patching. See the [installation guide](release/README.md).
+Upgrading from v1.6.1 or earlier, including the withdrawn v1.5.1? Restore your original `default.xbe` or image before applying v1.6.2. See the [installation guide and checksums](release/README.md).
 
 > [!TIP]
 > Keep **Brightness** at its default. Saves remember their own brightness, so hit *restore defaults* in the Display menu once. The neutral gamma is calibrated for that setting.
 
 ## Compatibility
 
-USA Rev 1 ran in xemu and Xenia Edge with XeFu 1 on Vulkan for v1.6.1. We activated the riots directly and tested the final mission's darkness effect separately. Full playthroughs of the last two missions are still pending. The other three revisions passed build and patch checks. Hardware results below are from earlier releases.
+All four v1.6.2 builds ran in xemu and in Xenia Edge with XeFu 1 (Vulkan, 32-bit depth). We checked vehicle lighting and shadows in gameplay. The earlier v1.6.1 tests on USA Rev 1 activated the riots directly and checked the final mission's darkness effect separately. Full playthroughs of the last two missions are still pending. Physical console results below are from earlier releases.
 
 | Setup | Status |
 |---|---|
 | GTA San Andreas, USA, Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3) | Supported |
 | GTA San Andreas, USA, Rev 0 (original release, title ID 54540082) | Supported since 2026-10-16: same patches, ported address by address; tested in xemu and on real hardware |
 | GTA San Andreas, Europe, Rev 1 (title ID 545400A4) and Rev 0 (original release, title ID 54540086) | Supported since 2026-10-20: same patches, ported address by address, plus P8 (region-free); tested in xemu and on real hardware (NTSC console) |
-| [xbased](https://github.com/crazyriddler/xbased) / [xemu](https://xemu.app) | xemu ran v1.6.1 on USA Rev 1. The xbased comparisons are from v1.5 |
+| [xbased](https://github.com/crazyriddler/xbased) / [xemu](https://xemu.app) | xemu ran all four v1.6.2 builds. The xbased comparisons are from v1.5 |
 | Xbox 360 backward compatibility | Tested on physical RGH Xbox 360 and Xenia Edge + XeFu 1 (v1.4: *Ryder*, *Cleaning the Hood*, *Catalyst*, *Robbing Uncle Sam* pass cleanly) |
 | Real Xbox, Cerbios + XBMC4Gamers (game folder on the HDD) | Tested with v1.0, v1.1 and v1.2 (Rev 1 and Rev 0): boots and plays |
 | Other softmodded / modchipped Xbox | Expected to work: the patched XBE loses its retail signature, which modded consoles don't check |
@@ -214,10 +224,10 @@ flowchart LR
 | **P2** | PS2 colour-filter formula and its soft blur; also turns off the Xbox blur pass that washed it out (this supersedes the first version, P1) | 99 % of pixels within ±2 of the predicted PS2 result, in the booted game |
 | **P2b** | Gives the blur a valid sample beyond the last row and column | Reproduced the border lines in xemu and checked the fix |
 | **P2c** | Copies the filtered frame before SpeedFX draws | High-speed blur kept its colour on Xbox 360 |
-| **P9** | Keeps Xbox camera-space mapping and uses PS2-style material lighting | Compared the Stretch and Romero against PCSX2, then tested both US builds on hardware |
+| **P9** | Clamps negative diffuse light to zero so it cannot cancel ambient light and highlights. Keeps Xbox camera-space reflections | Isolated the reflection maps, specular highlights and diffuse lighting on a white Stretch in xemu |
 | **P10** (#5) | Raises the `MakeGradientRaster` shadow opacity range from 64–128 to 128–255 | Verified on CJ. His shadow still follows his movements |
 | **P11** (#4) | Restores white material RGB on the police bribe star (model 1247) each time it loads, keeping its original alpha | Verified in xemu and XeFu 1 on Xenia Edge. Body armour kept its original colour on the same pipeline |
-| **P12** (#5) | Separates vehicle and scenery stencil shadows. Vehicles use 7/8 of the current shadow strength, scenery keeps 50/256 | Compared the Stretch at noon, dusk and midnight in xemu and PCSX2. Checked vehicles and scenery separately on XeFu 1 in Xenia Edge |
+| **P12** (#5, #6) | Marks vehicle pixels in the stencil. Vehicle shadows use 50/256 on bodywork and 224/256 on the road. Scenery shadows stay at 50/256 | Compared the paint with the original shadow strength and checked road contrast in xemu and Xenia Edge with XeFu 1 |
 | **P13** | Limits the daylight riot fade to the PS2 minimum of 0.60 and preserves the second colour pass's alpha | Reproduced the blackout in v1.5 and v1.6, compared the fix with PS2 and checked it on XeFu 1 in Xenia Edge |
 | **P3** | PS2 radiosity (the fixed-function path documented by SkyGfx), intensity calibrated against the PS2 | 100 % of pixels within ±2 of the model, in the booted game |
 | **P4** | PS2 building lighting on the building pipes only: baked light ×0.91 (the night set a further ×0.80), ambient ×1.8 | Fitted to paired PS2/Xbox captures, day and night |
@@ -251,11 +261,11 @@ No game data lives in this repo. Patch JSONs guard the original bytes with a SHA
 
 ### Patch pipeline
 
-This example builds v1.6.1 for USA Rev 1.
+This example builds v1.6.2 for USA Rev 1.
 
 ```sh
 py patches/p2_filterblur.py          # each generator assembles its patch (keystone) and writes the JSON
-py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.6.1.xbe \
+py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.6.2.xbe \
    patches/p2_filterblur.json patches/p2b_copy_border.json patches/p2c_speedfx.json \
    patches/p3_radiosity.json patches/p4_building_ambient.json \
    patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json \
@@ -266,25 +276,25 @@ For the other versions, run each generator with `--rev0` (USA Rev 0), `--eu1` or
 
 `xbe_patch.py` refuses a wrong input hash (a non-Rev 1 JSON names its input in `xbe_sha1`), targets in BSS, overlapping patches, any mismatch in the original bytes, and patches whose `requires` are missing. P6b, P11 and P13 need P2. P7 needs P2 and P3. Europe also applies `p8_eu_regionfree` (built with `--eu1` / `--eu0` only). Run `py <script> --selftest` on the tools and current generators except P8, which checks its inputs during generation.
 
-### Building the v1.6.1 release
+### Building the v1.6.2 release
 
 Build all four XBEs as above. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
 
 Here is the USA Rev 1 example in Bash. Start with a stock game partition and a copy containing only the new XBE at the original offset. Repeat for each revision with its own paths, region and disc name.
 
 ```sh
-R=dist/SA-PS2Atmosphere-v1.6.1
+R=dist/SA-PS2Atmosphere-v1.6.2
 F="$R/GTA SA (USA) Rev 1"
-N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.6.1)"
-xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.6.1.xbe "$F/default.xbe.xdelta"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.1.xiso "$F/xiso.xdelta" --name "$N.xiso"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.1.xiso "$F/iso.xdelta" --redump --name "$N.iso"
+N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.6.2)"
+xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.6.2.xbe "$F/default.xbe.xdelta"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.2.xiso "$F/xiso.xdelta" --name "$N.xiso"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.2.xiso "$F/iso.xdelta" --redump --name "$N.iso"
 ```
 
 Decode every patch with `xdelta3 -d -s ORIGINAL PATCH OUTPUT`. Compare the entire output to the expected file and check the XBE hashes against `release/apply_patch.py`. Run `py release/apply_patch.py --selftest` before packaging.
 
 ```sh
-(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.6.1.zip SA-PS2Atmosphere-v1.6.1)
+(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.6.2.zip SA-PS2Atmosphere-v1.6.2)
 ```
 
 ### Tools
@@ -317,6 +327,7 @@ Decode every patch with `xdelta3 -d -s ORIGINAL PATCH OUTPUT`. Compare the entir
 - The [gta-reversed](https://github.com/gta-reversed/gta-reversed) project, for mapping the engine.
 - [xemu](https://xemu.app) and [PCSX2](https://pcsx2.net), along with xbased and Xenia Edge, for emulator testing.
 - [xdelta](https://github.com/jmacd/xdelta), for the patch format.
+- [mkardi](https://github.com/mkardi) for the screenshots of [shadows covering the bodywork](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6) and **NKane** for reporting the brown cast on white cars.
 - [mkardi](https://github.com/mkardi) for spotting the [dim police bribe star](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/4) and [CHA0SHACKER](https://github.com/CHA0SHACKER) for suggesting [darker shadows](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/5).
 - [CHA0SHACKER](https://github.com/CHA0SHACKER) for the screenshots of the [border lines](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/2) and [mkardi](https://github.com/mkardi) for spotting the [colour change at speed](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/3).
 - [Rod-96](https://github.com/Rod-96) for reporting the [Xbox 360 freeze](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/1) fixed in v1.4.

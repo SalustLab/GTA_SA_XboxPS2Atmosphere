@@ -6,6 +6,11 @@ This page tracks shipped changes, open questions and testing gaps. The ideas bel
 
 **Restore the PS2 lunar cycle on Xbox.** First, investigate how SilentPatch restores moon phases in the PC version of San Andreas. Compare the moon on PS2 and stock Xbox across the same in-game dates, then check how to reproduce the PS2 behaviour in `default.xbe`.
 
+## Prepared locally for v1.6.2
+
+- **Vehicle shadows ([#6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6)).** P12 restores Xbox shadow strength on the bodywork and keeps the darker shadow on the ground. Compare the Camper [before](media/vehicle_lighting_before.png) and [after](media/vehicle_lighting_after.png).
+- **White paint and reflections.** NKane reported a brown cast on white cars. The Stretch tests isolated a separate lighting problem. P9 now prevents negative diffuse light from cancelling ambient light and highlights. The reflection maps and their camera response stay intact. The exact angle from NKane's report remains unverified.
+
 ## Shipped in [v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1)
 
 - **Los Santos riots.** P13 fixes the [black screen](media/riot_blackout_fix.png) reported by NKane. It matches the PS2 minimum light level during the riots and preserves the second colour pass.
@@ -27,7 +32,7 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 
 ## Investigate
 
-- **Vehicle reflections (P9).** NKane reported that reflections appear only on the sides of cars and can look like brown paint on white bodywork. Compare the same white car from the front, side and rear on stock Xbox, PS2 and PS2 Atmosphere under matching light. Test Xbox reflection mapping and P9 material lighting separately.
+- **Reflection visibility.** Check NKane's observation that reflections were only visible from the sides if a matching front or rear view becomes available. The v1.6.2 lighting tests isolated the brown cast on shaded panels.
 - **Shadow overlap.** Where CJ's shadow crosses a vehicle shadow, the overlap can look almost black. Compare those intersections with PS2 across different times of day. The shadow under the Stretch also looks lighter than on PS2 at midnight.
 - **Other shadow maps.** Check which other objects use the same shadow maps as CJ and compare their opacity with PS2.
 - **Every Xbox difference vs PS2 and PC.** Build a full list of what the Xbox port does differently from the other versions: rendering, HUD, assets, gameplay bugs and the like. Rank each one by how visible it is and how hard it would be to patch. This list feeds the fixes below.
@@ -41,6 +46,6 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 
 - ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
 - **Final missions.** Play through *Los Desperados* and *End of the Line* with a late-game save. The v1.6.1 checks activated the riots directly and tested the mission's darkness effect separately.
-- **v1.6.1 gameplay.** USA Rev 1 ran in xemu and Xenia Edge with XeFu 1 on Vulkan. Check the other three revisions in gameplay and test v1.6.1 on an original Xbox and an Xbox 360.
-- **USA Rev 1 disc images.** Repeat the v1.6.1 ISO and XISO decode checks on original images. The release checks used the original XBE and synthetic data elsewhere. USA Rev 0 and both European revisions passed with original disc images.
+- **Console coverage.** All four v1.6.2 builds ran in xemu and Xenia Edge with XeFu 1 on Vulkan. Physical Xbox and Xbox 360 results are from earlier builds.
+- **USA Rev 1 disc images.** Repeat the ISO and XISO decode checks on original images. The current method uses the original XBE and synthetic data elsewhere. USA Rev 0 and both European revisions use original disc images.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.
