@@ -1374,3 +1374,63 @@ All four builds include P2, P2b, P2c, P3, P4, P5, P6b, P7 and P9. Europe also in
 **[C]** Decoded all 12 xdelta patches and compared the entire output of each with the expected bytes. USA Rev 0 and both European revisions used original disc images. For USA Rev 1 the original XBE was at sector 348678 of a synthetic game partition. The test reproduced both v1.6.1 disc patches byte for byte before building their replacements. A separate check of the final ZIP parsed all 7,276 ISO and XISO windows, checked every copy offset and literal against the stock and patched XBEs, and predicted the target checksums from the v1.6.1 windows and XBE differences alone. An original USA Rev 1 disc remains untested.
 
 **[C]** The ZIP contains 12 deltas, two scripts and two guides. SHA-256 `4e30f56e71ca24f8a756ce05acb3d0433ea2568a7a4865a9c2611c8f73aaf593`. On all four revisions the extracted installer passed folder and small XDVDFS ISO and XISO tests, including backup and repeat installation. Folder tests rejected unknown files and versions v1.5, v1.5.1, v1.6 and v1.6.1. Substituting a v1.6.1 delta for the v1.6.2 delta also failed before writing. Restoring the backup recovered the original XBE exactly. No physical console or graphical xdelta frontend was used for these checks.
+
+## Shadow composition and object opacity
+
+**2026-12-18 · v1.6.2 local decision.** Keep the existing package at `43c36b9`. Preserve P10 at 128/255, P12 at 224/256 on the ground under vehicles and 50/256 on vehicle surfaces and scenery, and the P9 lighting change. The dark strip is real. The tests below separate its extent from the strength of the blend. No new executable or installer change qualified.
+
+### Isolating CJ and the vehicle
+
+**[C]** On USA Rev 1 the renderer calls `0x252041` at `0x0F3522` before it calls the stencil pass `0x25E047` at `0x0F35A5`. Read the 16-bit count at `0x5C751C` and the 52-byte entries at `0x730078` before drawing. The store at `0x252CE3` clears the count. A nonzero pointer in the buffer after that store does not establish that a shadow was drawn. For each controlled frame the probe omitted only the selected entity's map, zeroed only the selected volume's vertex count at node +12, or did both. It restored the count at `0x25E2BF`. The list begins at `0x5F4BB8`.
+
+**[C]** On SLUS-20946 v1.03, guest probes at `0x246D8C` and `0x246D94` wrapped `0x117700` and `0x116180`. They copied the dynamic queue before draw (count `0x66B230`, base `0x67A280`, stride 52), suppressed the selected dynamic intensity at +44 or static intensity at +52 (base `0x683E80`, stride 64) and restored the static entry after draw. We checked the identity and position of the selected entries across states. All instrumentation ran in disposable guest sessions on private desktops.
+
+**[C]** The runway series used weather 0, a side view of the Stretch and a stationary CJ. We collected stock Xbox, v1.6.1 and v1.6.2 in xemu and PS2 in PCSX2 at five times. Each series has two frames per state with both shadows, vehicle only, CJ only, neither and both restored. Camera and player coordinates were constant within each ten-frame series. The Xbox heat-haze ramp was zero during capture and restored afterwards. Final positions, the camera and some clock-dependent strengths differed slightly between runs. In particular the original Xbox and v1.6.1 placements left CJ farther from the car than the first v1.6.2 run.
+
+**[C]** At noon in the 9 × 7 window centred at (235,387), Y′ for floor / vehicle / CJ / both was 67.93 / 13.63 / 67.93 / 13.63 on PS2 and 66.36 / 12.70 / 24.34 / 4.12 on v1.6.2. Only Xbox had two projections there. The earlier 70 × 6 rectangle at (275,349) also included CJ and missed the darkest strip. Neither rectangle can establish a difference in blend strength.
+
+**[C]** For each image use Y′ = 0.2126 R + 0.7152 G + 0.0722 B and per-pixel contrast 100 × (1 − Y′ on / Y′ off). Require an unshadowed floor of at least 15, repeat and return differences at most 2 and more than 10% contrast from **each isolated shadow** throughout a 3 × 3 neighbourhood. Search below 53% of frame height and right of 24.5% of frame width. This excludes the HUD, most moving edges and pixels occluded by the models. The joint contrast does not select the sample.
+
+Group those pixels by the two isolated contrasts in five-point intervals. Keep bins containing at least five pixels on each platform. Weight the two means by the smaller count per bin. The weight measures shared support, not independent observations. The last column models a 25% interpolation in Y′ from the joint result towards the darker isolated shadow. This is a calculation on saved images. No such code ran in the game.
+
+| Time | All shared pixels PS2 / Xbox | All contrast PS2 / Xbox | Weight | Matched PS2 | Matched v1.6.2 | Xbox − PS2 (pp) | With relief (pp) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 10:36 | 195 / 1,164 | 64.28 / 80.44% | 42 | 76.02% | 74.30% | −1.71 | −3.39 |
+| 12:00 | 654 / 1,321 | 76.69 / 90.30% | 179 | 87.64% | 84.97% | −2.67 | −3.78 |
+| 13:04 | 218 / 931 | 68.64 / 86.53% | 34 | 81.92% | 79.06% | −2.86 | −4.13 |
+| 18:00 | 183 / 505 | 57.00 / 60.11% | 41 | 58.76% | 55.69% | −3.07 | −5.99 |
+| 00:00 | 922 / 1,223 | 80.92 / 82.33% | 132 | 82.14% | 77.60% | −4.54 | −6.88 |
+
+**[C]** Differences use unrounded means. The sign held at bin widths of 2.5 and 10 points. At noon both individual shadows exceeded 40% in 975 Xbox pixels and only 23 PS2 pixels. Their joint 95th percentile over the full intersection was 94.68% and 88.78% respectively. None of the five main views had adequate common support for that strong subset. With ten-point bins the Romero and a rear view of the Stretch provided weights of 39 and 15 there. Xbox was 1.24 and 2.81 points lighter. The other strong subsets were too small for calibration.
+
+**[C]** The Sabre, Romero and Sadler gave matched differences of −3.69, −3.59 and −3.38 points. The Camper had weight 9. NRG-500 and BMX had only five and three PS2 intersection pixels, respectively. Traffic supplied independent suppression tests on different models. These sparse or unmatched views cannot set a blend coefficient. Four requested offsets and three other Stretch positions tested placement sensitivity. A fresh run at the v1.6.1 separation of 1.6982 units differed from v1.6.1 by at most 0.44 points after matching at the five times. The three-point preservation threshold applies to unchanged controls, not to cross-platform equality.
+
+**[C]** Changing only the Xbox gradient from 128/255 to 64/128 and back in the lateral view produced 90.39 → 85.21 → 90.39% in the same 1,506 shared pixels. CJ alone fell from 49.70 to 24.91% and returned to 49.70% in 1,466 pixels. The vehicle-only area held at 64.50% in 3,742 pixels. In a separate vehicle-only control at (380,387), 49 × 7, the contrast of the mean Y′ values was 82.46% PS2 / 80.78% Xbox at noon and 78.70% / 67.83% at midnight. All 343 pixels passed the vehicle-only mask at both times. This window differs from the earlier 7/8 calibration.
+
+**[S]** Sequential attenuation and the longer reach of the Xbox silhouette across the car shadow explain the strip. Across the five main views, the mean Xbox joint contrast differed from the product-of-transmissions prediction by −0.13 to +0.46 points. Post-processing and quantization limit this approximation. Lightening intersections increased the matched error in every main view. Reducing P10 globally also damaged the isolated control. **[H]** The cause of the vehicle-only night difference remains open. It persists with CJ's projection suppressed.
+
+### Which objects use the gradient?
+
+**[C]** The two direct calls to `0x25061C` are at `0x14C657` and `0x17421A`. The manager at `0x72FFF0` has 16 slots starting at +4. `0x250501` processes the refresh flag at +1. We triggered a texture rebuild on each gradient change and checked the restored values. `0x250324` tests map +0x20. The path through `0x251B6B` pushes kind 3 at `0x251E0B` and calls `0x250FCB` at `0x251E0D`. The Xbox distance test uses 225 at `0x73B2F8` and 15 at `0x3CE904` for the 7.5–15 fade. The PS2 pedestrian path uses 169 at `0x1152F0` and 6.5 at `0x115630` for 6.5–13. The original limits remain in place.
+
+**[C]** Rechecked 211 Xbox records against the earlier `captures/shadow5/sha256.txt`. Linked gradient users included ped models 0, 12, 13, 19, 20, 56, 58, 63, 93, 101, 105, 106, 107, 180 and 243, plus cutscene IDs 1 and 300–308. Scripted IDs are local to the sequence. The new captures trace map, entity, model and draw intensity before suppression. A clock scale of zero still allowed movement in some scenes. For stationary repeats the lab bypassed the minimum time step in guest RAM only (Xbox `0x11055A` to before `0x110592`, PS2 `0x27B728`). The PS2 tattoo shop test temporarily enabled the entrance in the isolated session.
+
+**[C]** Single-object tests use on / off / restored pairs, the same repeat threshold and an off-minus-on difference above four levels throughout a 3 × 3 neighbourhood. Of 231 series including gradient variants, 31 failed stability or identity checks, 103 had fewer than 15 usable pixels and 97 yielded measurements. An empty mask can mean occlusion, a weak projection or an off-screen caster. It cannot establish missing game content.
+
+| Category | Observations and limits |
+|---|---|
+| Grove Street | Model 79 near / farther / returning measured 36.83 / 29.34 / 38.27% with P10 and 19.54 / 15.05 / 20.22% with the original gradient on common pixels. The PS2 NPC measured 40.88 / 37.30 / 40.79% with a different outline. Both queues lost the distant NPC and recovered it on return. Models 18 and 22 contributed separately in a group. |
+| Interiors | At the club Xbox model 93 measured 34.24% against 35.37% for a nearby PS2 dancer. The tattoo artist measured 31.56% Xbox / 20.50% PS2 at the entrance and 26.17% / 31.74% at the counter. The marker, mirror, pose and furniture prevent a consistent isolated correction. |
+| Prologue | Xbox queued a suitcase, scripted characters, taxi, police car and accessories. Each sampled PS2 view had one dynamic ped projection. The airport and low police views exposed too little floor. In the high view, the Xbox taxi alone contributed 24.81% on its mask. No separate PS2 taxi projection was available to calibrate it. |
+| Scenery | Pole 1308, signal 1315, bin 1409, rubbish bag 1265, tree 714, palm 620 and bench 1280 used stencil volumes. The bin measured 18.22% and 18.32% in two views. The station wastebin was visible without a separate measured volume. PS2 pole projections were small and geometry differed. |
+| Vehicles | The 90th percentile of isolated contrast was 81.27% Xbox / 82.58% PS2 on the grounded Hydra and 81.11% / 80.44% on the Hunter. Footprints differed substantially. The traffic, motorcycle and bicycle tests gave no comparable basis for a class-wide change. |
+
+**[S]** No class showed a repeatable opacity error on equivalent surfaces that justified changing the existing gradient or volume weights. Retain the Xbox range and shapes. This does not establish visual parity for tiny masks, scripted props or the deepest parts of the strip.
+
+### Local replay and release checks
+
+**[C]** The local gallery is `captures/shadows162/index.html`. The capture logs, masks, CSV files and SHA-256 inventory are local only. From the repository root, `py -B work/shadows162/finalize.py recompute` recomputes the results from saved frames and refreshes this gallery. It needs the local lab files and Chrome. No emulator is required for replay.
+
+**[C]** Rebuilt all four XBEs from stock and compared them byte for byte with the issue #6 candidates. P9, P10 and P12 self-tests passed on all four. Replayed the issue #6 checks on saved xemu and Xenia Edge / XeFu 1 captures, including the 720-pair inventory, 120-view paint check (5,381 stable interiors, maximum 2.7152 Y′), the four heat-haze cases and the road controls. The Xbox HUD sample also held within three levels in the new main series. The earlier headlight, traffic and capped frame-rate checks apply to these identical executables. The new live isolation tests used USA Rev 1 and PCSX2 only.
+
+**[C]** The original ZIP still matches the SHA-256 above. Repeated the extracted installer's self-test, all four XBE installations, backups, repeat runs, rejection of older and unknown builds and the small ISO/XISO fixtures. Rechecked all 7,276 disc delta windows. The earlier full decodes remain applicable to the same 12 deltas, including the synthetic USA Rev 1 disc data around the original XBE. No physical hardware, new package or publication.

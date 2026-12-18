@@ -11,6 +11,11 @@ This page tracks shipped changes, open questions and testing gaps. The ideas bel
 - **Vehicle shadows ([#6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6)).** P12 restores Xbox shadow strength on the bodywork and keeps the darker shadow on the ground. Compare the Camper [before](media/vehicle_lighting_before.png) and [after](media/vehicle_lighting_after.png).
 - **White paint and reflections.** NKane reported a brown cast on white cars. The Stretch tests isolated a separate lighting problem. P9 now prevents negative diffuse light from cancelling ambient light and highlights. The reflection maps and their camera response stay intact. The exact angle from NKane's report remains unverified.
 
+### Shadow checks completed without a patch
+
+- **CJ and vehicles.** More of CJ's silhouette reaches the vehicle shadow on Xbox. After matching the strength of each shadow separately, the average intersection was slightly lighter on Xbox at all five times. Lightening the whole intersection would increase that error. Keep the Xbox outlines and the existing P9/P12 combination.
+- **Other objects.** P10 also affects pedestrians and cutscene models, including the scripted taxi. The original gradient weakened nearby pedestrians. Scenery uses a separate stencil path. Keep the current opacity and Xbox distance limits. The [shadow tests](findings.md#shadow-composition-and-object-opacity) list the cases without a comparable PS2 projection.
+
 ## Shipped in [v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1)
 
 - **Los Santos riots.** P13 fixes the [black screen](media/riot_blackout_fix.png) reported by NKane. It matches the PS2 minimum light level during the riots and preserves the second colour pass.
@@ -33,8 +38,7 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 ## Investigate
 
 - **Reflection visibility.** Check NKane's observation that reflections were only visible from the sides if a matching front or rear view becomes available. The v1.6.2 lighting tests isolated the brown cast on shaded panels.
-- **Shadow overlap.** Where CJ's shadow crosses a vehicle shadow, the overlap can look almost black. Compare those intersections with PS2 across different times of day. The shadow under the Stretch also looks lighter than on PS2 at midnight.
-- **Other shadow maps.** Check which other objects use the same shadow maps as CJ and compare their opacity with PS2.
+- **Night vehicle shadows.** The Stretch still casts a lighter shadow at midnight with CJ's shadow disabled. Investigate the vehicle-only difference separately. The strongest overlaps and some scripted props also lack comparable PS2 samples.
 - **Every Xbox difference vs PS2 and PC.** Build a full list of what the Xbox port does differently from the other versions: rendering, HUD, assets, gameplay bugs and the like. Rank each one by how visible it is and how hard it would be to patch. This list feeds the fixes below.
 
 ## Candidate fixes
