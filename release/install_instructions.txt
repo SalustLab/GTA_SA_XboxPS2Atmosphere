@@ -1,9 +1,9 @@
-PS2 Atmosphere v1.6.2 for GTA San Andreas (Xbox, USA / Europe) - quick install
+PS2 Atmosphere v1.6.3 for GTA San Andreas (Xbox, USA / Europe) - quick install
 ==============================================================================
 
-Upgrading from v1.6.1 or earlier, including the withdrawn v1.5.1?
-Restore your original XBE or image before applying v1.6.2.
-This package includes all previous fixes.
+Upgrading from v1.6.2 or earlier, including the withdrawn v1.5.1?
+Restore your original XBE or image before applying v1.6.3.
+This package includes softer vehicle shadows and all previous fixes.
 
 1. Find your version
    Rev 1 (Platinum Hits / The Trilogy, title ID 545400A3):
@@ -40,7 +40,7 @@ This package includes all previous fixes.
        py apply_patch.py "E:\Games\GTA San Andreas"
        py apply_patch.py "GTA San Andreas.iso"
 
-4. Check the patched default.xbe SHA1 against the v1.6.2 table in README.md.
+4. Check the patched default.xbe SHA1 against the v1.6.3 table in README.md.
    Keep your original backup. Restore it to uninstall the patch.
 
 Only default.xbe changes. The game keeps your existing stream.ini and other files.

@@ -6,6 +6,12 @@ This page tracks shipped changes, open questions and testing gaps. The ideas bel
 
 **Restore the PS2 lunar cycle on Xbox.** First, investigate how SilentPatch restores moon phases in the PC version of San Andreas. Compare the moon on PS2 and stock Xbox across the same in-game dates, then check how to reproduce the PS2 behaviour in `default.xbe`.
 
+## Shipped in [v1.6.3](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.3)
+
+- **[C] Softer vehicle shadows ([#8](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8)).** P14 uses the native projector for cars, monster trucks, quads, trailers, bikes, helicopters and planes. Boats, trains, the Vortex and unlisted classes keep P12. [Compare the Stretch](media/vehicle_projection.png) or see the [lab notes](findings.md#p14-routing) for measurements across all four revisions.
+- **[C] Trade-offs.** Car and bike shadows fade sooner. The projector can leave a thin gap at a kerb. **[S]** The lower bodywork can look lighter without the vehicle's own stencil shadow.
+- **[H] Further tests.** Check sustained queue pressure in dense traffic, stacked roads, water edges and frame rates. Repeat gameplay, cutscenes and fallback checks on original Xbox and Xbox 360 hardware.
+
 ## Shipped in [v1.6.2](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.2)
 
 - **Vehicle shadows.** P12 restores Xbox shadow strength on the bodywork and keeps the darker shadow on the ground. Compare the Camper [before](media/vehicle_lighting_before.png) and [after](media/vehicle_lighting_after.png). We closed [mkardi's report (#6)](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6#issuecomment-7841295353) after publishing v1.6.2 on 18 December 2026.
@@ -13,7 +19,7 @@ This page tracks shipped changes, open questions and testing gaps. The ideas bel
 
 ### Shadow checks completed without a patch
 
-- **CJ and vehicles.** More of CJ's silhouette reaches the vehicle shadow on Xbox. After matching the strength of each shadow separately, the average intersection was slightly lighter on Xbox at all five times. Lightening the whole intersection would increase that error. Keep the Xbox outlines and the existing P9/P12 combination.
+- **CJ and vehicles.** More of CJ's silhouette reached the vehicle shadow on Xbox. After matching the strength of each shadow separately, the average intersection was slightly lighter on Xbox at all five times. Lightening the whole intersection would have increased that error. These tests used v1.6.2, before P14.
 - **Other objects.** P10 also affects pedestrians and cutscene models, including the scripted taxi. The original gradient weakened nearby pedestrians. Scenery uses a separate stencil path. Keep the current opacity and Xbox distance limits. The [shadow tests](findings.md#shadow-composition-and-object-opacity) list the cases without a comparable PS2 projection.
 
 ## Shipped in [v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1)
@@ -50,6 +56,6 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 
 - ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
 - **Final missions.** Play through *Los Desperados* and *End of the Line* with a late-game save. The v1.6.1 checks activated the riots directly and tested the mission's darkness effect separately.
-- **Console coverage.** All four v1.6.2 builds ran in xemu and Xenia Edge with XeFu 1 on Vulkan. Physical Xbox and Xbox 360 results are from earlier builds.
+- **Console coverage.** All four v1.6.3 executables ran in xemu and Xenia Edge with XeFu 1 on Vulkan, using USA Rev 1 game data. USA Rev 1 also passed a gameplay check in xbased. Physical Xbox and Xbox 360 results are from earlier builds.
 - **USA Rev 1 disc images.** Repeat the ISO and XISO decode checks on original images. The current method uses the original XBE and synthetic data elsewhere. USA Rev 0 and both European revisions use original disc images.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.

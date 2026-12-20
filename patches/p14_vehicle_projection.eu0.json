@@ -1,0 +1,33 @@
+{
+  "xbe_sha1": "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a",
+  "name": "P14 Native vehicle projection with P12 fallback",
+  "requires": [
+    "p12_vehicle_shadows.eu0"
+  ],
+  "patches": [
+    {
+      "va": "0x250de0",
+      "orig_sha1": "b13052e87bff384a0f3c1c300de6d7b9e5c0856e",
+      "new": "e8b900000084c00f8408070000",
+      "note": "Enable the native projector for eligible vehicles"
+    },
+    {
+      "va": "0x250e9c",
+      "orig_sha1": "359454ef286f0e84e30bf562ec07b458881682ec",
+      "new": "eb3589d9668179221b0274118b819405000083f805720683e80983f8030f92c0c3e8deffffff84c00f84bfd40000f30f1005e4113900c3b8940639008d49fe83f903770cb8f00c39007505b8ec113900f30f10080f28d9f30f59d90f2fd80f86f3050000",
+      "note": "Shared class test and native projection radii"
+    },
+    {
+      "va": "0x25e47e",
+      "orig_sha1": "1a64c3f38603b8feca3d6203e8b4952468584c20",
+      "new": "e83a2affff",
+      "note": "Release stale projected type-2 casters"
+    },
+    {
+      "va": "0x25e516",
+      "orig_sha1": "3ab7106e357ecbab4b523bca47f2633b82c9e51c",
+      "new": "e8a229ffff",
+      "note": "Allocate type 2 only for fallback vehicles"
+    }
+  ]
+}

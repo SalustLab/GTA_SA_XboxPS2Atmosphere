@@ -5,7 +5,7 @@
 # Working copies of game binaries and captures
 /work/
 /captures/
-/dist/*.xbe
+/dist/**/*.xbe
 __pycache__/
 /dist/SA-PS2Atmosphere*
 CLAUDE.local.md

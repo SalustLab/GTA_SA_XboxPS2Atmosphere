@@ -1440,3 +1440,107 @@ Group those pixels by the two isolated contrasts in five-point intervals. Keep b
 **[C]** Published [v1.6.2](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.2) at 13:08:29 UTC. The tag points to [`4f5d5d3`](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/commit/4f5d5d326d9809b16e2aee25076608b103b38fc6). Only the roadmap and lab notes changed after the package was validated at `43c36b9`. The [published ZIP](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/download/v1.6.2/SA-PS2Atmosphere-v1.6.2.zip) matched the local archive byte for byte (100,144 bytes, SHA-256 `4e30f56e71ca24f8a756ce05acb3d0433ea2568a7a4865a9c2611c8f73aaf593`).
 
 **[C]** We [replied to mkardi](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6#issuecomment-7841295353) and closed [issue #6](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6) as completed at 13:08:55 UTC. The fix addresses the camera-dependent darkening of vehicle bodywork. The darker ground shadows and sharp Xbox outlines remain. The separate midnight contrast difference under the Stretch is still open.
+
+## 2026-12-20 — Textured vehicle shadows (v1.6.3, issue #8)
+
+**[C]** [Issue #8](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8) asks for softer edges under vehicles. The Xbox already has a counterpart to the PS2 USA v1.03 projector at EE `0x1142A0`. In the local copies of `particle.txd`, all 13,312 texels of the four masks matched after unswizzling and converting alpha with `floor(255 × A_PS2 / 128)`. The three larger masks are 64×64 and `shad_rcbaron` is 32×32. P14 changes only `default.xbe`.
+
+**[C]** On USA Rev 1, `0x25107F` asks `0x25CFDC` whether quality is at least 1 and depth at least 32. A positive answer normally skips the projector. The same test gates stencil rendering elsewhere. The vehicle scan at `0x25E764` can allocate type 2 independently, with a 50-unit sphere-distance limit and a shared 64-node pool. Scenery calls the allocator with type 1 at `0x25EA0A` and `0x25EACF`. These are the original branch sites verified with Capstone and `Map.port` (hex VAs).
+
+| Stock decision | USA Rev 1 | USA Rev 0 | EU Rev 1 | EU Rev 0 |
+|---|---:|---:|---:|---:|
+| Skip projector | 251090 | 250DC1 | 250FAD | 250DE7 |
+| Skip type 2 allocation | 25E7C8 | 25E4F9 | 25E6E5 | 25E526 |
+| Retain type 2 | 25E72C | 25E45D | 25E649 | 25E48A |
+
+### P14 routing
+
+**[C]** The four edits below cover 123 bytes. P14 requires P12. The local gate replaces the quality call and its branch. The type 2 edits redirect only the two distance calls before the stock branches above. No change to the global quality test, type 1 calls, P10 gradient, P12 compositor, render states or texture files.
+
+| Edited block | Bytes | USA Rev 1 | USA Rev 0 | EU Rev 1 | EU Rev 0 |
+|---|---:|---:|---:|---:|---:|
+| Projector gate | 13 | 251089 | 250DBA | 250FA6 | 250DE0 |
+| Shared predicate, distance wrapper and range check | 100 | 251145 | 250E76 | 251062 | 250E9C |
+| Existing type 2 node | 5 | 25E720 | 25E451 | 25E63D | 25E47E |
+| New type 2 node | 5 | 25E7B8 | 25E4E9 | 25E6D5 | 25E516 |
+
+**[C]** The predicate at `0x251149` tests model +0x22 first, then the unsigned class at +0x594. Both callers test its result in AL. The wrapper at `0x251166` returns 20,736 in XMM0 for projected classes. Both stock comparisons reject that value against 2,500, so the next full scan releases stale vehicle nodes and skips new ones. For fallback classes the wrapper jumps to the original distance routine at `0x25E62B` with ECX and ESI intact. The two routes are exclusive by class. Each retains its own visibility, geometry and capacity limits.
+
+| Class (+0x594) | Producer | Rev 1 evidence |
+|---|---|---|
+| 0 car, 1 monster, 2 quad, 11 trailer | Native car path, normally `shad_car` | `0x1FB03C` and delegation to `0x1FA1B2` at `0x2176A1 / 0x21C8F6 / 0x21D5B8`. The stock flag and selector 4 can request `shad_rcbaron`. |
+| 9 motorcycle, 10 BMX | `shad_bike` | `0x208455 / 0x20D757` |
+| 3 helicopter | `shad_heli` | `0x21545D` |
+| 4 plane except 539 | `shad_rcbaron` | `0x21A508` |
+| Model 539 in any class | P12 | The Vortex exits the native projector at the model check `0x25130B–0x251311`. |
+| 5 boat, 6 train and any other class | P12 | No equivalent call identified in `0x20E606 / 0x21E42A`. Unknown values default to the volume path. |
+
+**[C]** The shared radius selector starts at `0x25117C`. A single scalar comparison at `0x2511A0` tests the squared radius against the squared distance. The squares of 18, 144 and 288 are exact in single precision. XMM3 is scratch and gets reloaded before the stock fade uses it. New code uses no XMM2, packed arithmetic or INT3. The stock projector still uses XMM2 at `0x25110C`. No new allocation or stack frame is required.
+
+### Native intensity and reach
+
+**[C]** Keep ShadowStrength S (`0x6C8888`). For cars and bikes the projector uses full strength to 13.5 units of camera-adjusted XY distance, then truncates S × (18 − d) / 4.5 and stops at 18. Helicopters fade from 108 to 144. Plane selectors 3 and 5 keep full strength to the cutoff at 144 or 288 (577 and 592). Static vertex alpha also depends on weather, with a multiplier of 1 − 0.5 × the interpolated fraction of weather 9 or 19. The player, a vehicle flag and speed can select the dynamic queue. The separate player light pass at `0x255808` can submit another car mask.
+
+**[C]** The initial USA Rev 1 RAM experiment disabled all type 2 allocations. It measured the Stretch against a vehicle-shadow-off control with CJ's shadow suppressed in weather 0. The table gives the 90–10% edge width in 640×480 capture pixels and median interior luma contrast. Xbox samples used columns 390–439 and rows 365–373 for the interior, PS2 rows 388–396. The two consoles had different framing. These are PoC measurements, before class routing.
+
+| Time | S | PS2 | v1.6.2 P12 | Xbox projector |
+|---|---:|---:|---:|---:|
+| 12:00 | 236 | 6.82 px / 82.39% | 1.56 px / 80.66% | 5.40 px / 75.61% |
+| 18:00 | 128 | 6.59 px / 45.90% | 1.32 px / 43.78% | 5.40 px / 41.15% |
+| 00:00 | 200 | 6.40 px / 78.42% | 1.48 px / 68.06% | 5.40 px / 64.75% |
+
+**[S]** The wider transition addresses the sharp edge. The midnight gap alone gives insufficient grounds to change S globally. The projector loses P12's contribution to self-shadow on the lower body and can leave a bright strip between collision planes at a curb. Its shorter range on cars and bikes follows the PS2.
+
+### P14 checks
+
+**[C]** Rebuilt the four v1.6.2 baselines from stock and matched the installer's existing hashes. Applying P2–P13 plus P14, with P8 only in Europe, produced four 4,018,176-byte test executables. Replaying with P14 first produced identical outputs. The only differences from v1.6.2 were inside the four guarded ranges. Capstone checked the stock instructions, generated operations and destinations. The three maps add 17 proven pairs each. Separate checks of 22 class, model and delegation anchors per revision used `Map.port` without extending the maps.
+
+| v1.6.3 build | SHA-1 | Changed bytes vs v1.6.2 |
+|---|---|---:|
+| USA Rev 1 | `6a64638fa992a06ec7345dba4dc51f0e84e466a4` | 102 |
+| USA Rev 0 | `bfefdfa43a2f6bf10ee40a78f5e36f1df3ee8924` | 102 |
+| EU Rev 1 | `e1d93ebc2cdde2e802262dfaf7fecf4de11d781a` | 101 |
+| EU Rev 0 | `398ec233ccb4e193f73cacc719c53863b7ff539b` | 102 |
+
+**[C]** All 64 self-test combinations passed across 14 patch generators on four revisions and eight tools including the installer. P1 and P8 have no standalone self-test. The ISO test also passed with the decoder enabled.
+
+**[C]** xemu booted all four final XBEs directly on a private test disc with common USA Rev 1 data. In all 12 observations the Stretch used one static car projection at noon, sunset and midnight (236, 128, 200), zero type 2 nodes and the same CJ gradient 128/255 and two scenery models as v1.6.2. Directed USA Rev 1 tests checked AL, preserved registers and stack at the gate for 36 class/model combinations. All six selectors passed at 0.75, 0.875, 1 and 1.125 times the radius (24 checks). This probe samples the shared fade before the later full-strength override for plane selectors 3 and 5.
+
+**[C]** Queue pressure was injected at submission, with the original memory restored before drawing. A dynamic request at 47 wrote slot 48. At 48 the next request left the queue and adjacent guard unchanged. With all 48 static keys occupied, a miss returned AL=1 and left the cache and guard unchanged. Normal submissions resumed. **[H]** Sustained full queues can drop a vehicle or pedestrian shadow. There is no per-frame stencil retry. A full static cache can report success without a new shadow, and the volume scan only updates every eighth cycle.
+
+**[C]** Matched-camera A/B/A in xemu with the final Rev 1 changes applied in RAM over v1.6.2. The noon Stretch was closer than in the PoC. With CJ's shadow suppressed, columns 390–439 and interior rows 381–389 gave **1.55 px / 80.69%** for P12 and **7.09 px / 75.59%** for P14 in both repeats. On 889 stable CJ-only pixels the mean absolute luma difference was 0.0324 levels. CJ's queue entry, two scenery casters and seven sampled RW states agreed. In weather 0 at midnight, 9 at 18:00 and 19 at noon the submitted intensities equalled S (200, 60 and 50). This measures submission before weather modulation. The [side-by-side comparison](media/vehicle_projection.png) shows the rear door in the same two views with CJ’s shadow enabled.
+
+**[C]** The Maverick 487, Hydra 520 and trailer 606 each had the expected static mask and no type 2 volume. The Vortex 539 retained 876 vertices and no static vehicle projection, alongside a separately projected car. The Streak 538 retained 198 vertices and no projection. Its matched view had zero pixels changing by more than four luma levels. Trailing cars 570 lacked drawable volumes in the sampled baseline. The fallback preserves eligibility, so a model without volume geometry can still cast no visible shadow.
+
+**[C]** On a player-driven Sabre at midnight, a trace at the dynamic queue identified one primary submission from `0x251794` in each of 85 frames (I=200). The additional weaker car mask in 28 frames came from `0x255808`. That separate light pass also ran on v1.6.2. The two drives followed different paths, so their light counts cannot measure a frequency change.
+
+**[C]** Further Rev 1 A/B/A checks in xemu found `shad_bike` on BMX 481 and NRG-500 522, `shad_car` on Monster 556 and Quad 471 and dynamic `shad_heli` on RC Raider 465. Each submitted at 236, dropped its volume under P14 and recovered the volume when switching back to P12. Predator 430 kept 354 vertices on the runway and at sea with no new vehicle projection. Geometry counts alone do not prove a visible shadow on water.
+
+**[C]** A fresh Rev 1 run replaced an invalid post-teleport camera series. In 300 street frames, CJ appeared in the dynamic queue 300 times and a dynamic car projection appeared in 85 frames. No type 2 nodes appeared. With the camera moving around a stationary Sabre 475, all 74 frames on the slope and all 74 at the curb had a car projection and zero vehicle volumes. A bright strip remained at the curb. The Predator at sea had zero differences above four luma levels across 306,202 stable pixels.
+
+**[C]** The airport and two police-stop camera angles in the opening cutscene had 3, 11 and 2 dynamic type 3 entries respectively. Matching v1.6.2 against the final XBE gave the same ordered model lists, gradient, scenery models and vertex counts, with no static vehicle masks. Scripted taxi and police props stayed on the cutscene path. Camera positions differed by up to 0.061 units. The comparison checks routing. Animation timing varied between runs.
+
+### XeFu 1 regression check
+
+**[C]** An earlier build returned the class decision through the carry flag. On Xenia Edge the opening sequence showed type 2 nodes for models 492 and 600 on all four revisions, including class 0 in USA Rev 0. A later Stretch test alone would have missed this. The final version returns an explicit byte via `setb al`, tests AL at each call site and uses a shorter selector check to fit. **[H]** Translation of flags across a return is one possible explanation. The different instruction layout and timing prevent isolating the translator's internal cause.
+
+**[C]** In the USA Rev 1 XeFu run the Vortex 539 kept a single type 2 node with 888 vertices and no cached projection. The Stretch had a single `shad_car` projection at S=197 without a vehicle volume. The comparison uses common USA Rev 1 data with each revision's own XBE.
+
+**[C]** Xenia Edge 20261207.1, Vulkan, XeFu 1. All four final builds booted, ran the opening cutscene, reached gameplay with a BMX projection and continued through the airport and street traffic tests. Each exited with code zero and all four edited regions matched the intended XBE on final readback. There were no type 2 nodes in the 309 early samples. At 10:36 in weather 0 each baseline Stretch had 780 volume vertices and no cached car projection. Each final Stretch had one projection at 197 and no volume. Runs without a successful spawn were excluded.
+
+| Revision | Early samples | P12 edge | P14 edge |
+|---|---:|---:|---:|
+| USA Rev 1 | 78 | 2.06 px | 4.05 px |
+| USA Rev 0 | 77 | 2.06 px | 4.07 px |
+| EU Rev 1 | 76 | 2.64 px | 3.89 px |
+| EU Rev 0 | 78 | 2.05 px | 3.97 px |
+
+**[C]** First of two captures per build, 1280×762 window pixels. The 10–90% transition uses mean luma across x=350–499, y=530–610, normalized to the first eight and last ten rows by their medians. The repeated widths differed by at most 0.03 px. Spawn positions varied slightly. The measurement differs from the xemu isolation method and scale. **[H]** Physical Xbox and Xbox 360, complete missions, performance under sustained load and all model/camera combinations remain unverified.
+
+### v1.6.3 builds
+
+**[C]** The maintainer tested USA Rev 1 in xbased 1.3.1 and approved the change in gameplay. The four release executables rebuilt from stock match the tested files byte for byte. The installer recognises the four v1.6.2 hashes as older versions and requires the original file before upgrading.
+
+**[C]** All 12 v1.6.3 deltas passed full xdelta3 decode, byte comparison and SHA-1 checks. Inputs included all four original XBEs, the USA Rev 0 and both European full disc images, and their game partitions. USA Rev 1 used its original XBE at sector 348678 of a synthetic game partition. The synthetic tests reproduced both v1.6.2 disc deltas byte for byte before checking v1.6.3. **[H]** USA Rev 1 still needs an independent check against the original full disc and its game partition.
+
+**[C]** The ZIP contains 12 deltas, two scripts and two guides. The extracted installer passed the four folder upgrade and rollback tests, rejected stale patches, preserved existing backups and detected a second run. Eight small XDVDFS test images exercised the installer's ISO and XISO paths separately from the full disc delta checks.
