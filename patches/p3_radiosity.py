@@ -23,12 +23,14 @@ import hashlib
 import sys
 from pathlib import Path
 
+from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 from keystone import KS_ARCH_X86, KS_MODE_32, Ks
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from rev0_map import XBE, A, write_json  # noqa: E402  (--rev0|--eu1|--eu0: Rev 1 VAs below are mapped)
+from rev0_map import SHA1, XBE, A, offset, write_json  # noqa: E402  (--rev0|--eu1|--eu0: Rev 1 VAs below are mapped)
 
 START, END = A(0x24DF8E), A(0x24E513)  # stock Radiosity, ret at 0x24E512 [C]; 0x24E513 is another function
+TAIL = A(0x24E360)  # First instruction after the replacement body. P15 uses this space.
 
 RWSTATE, IM2D_INDEXED = A(0x75DE80), A(0x75DE94)  # [RwRenderStateSet], [RwIm2DRenderIndexedPrimitive]
 CAM_END, CAM_BEGIN = A(0x2977F0), A(0x297800)  # RwCameraEndUpdate / RwCameraBeginUpdate (cdecl, camera)
@@ -69,7 +71,7 @@ def _vertices():
     return out
 
 
-def build(start=START, end=END):
+def build(start=START, end=TAIL):
     asm = f"""
         push ebp
         mov ebp, esp
@@ -314,7 +316,7 @@ def build(start=START, end=END):
     code, _ = Ks(KS_ARCH_X86, KS_MODE_32).asm(asm, start)
     code = bytes(code)
     assert len(code) <= end - start, f"{len(code)} bytes > {end - start}"
-    return code + b"\xcc" * (end - start - len(code))
+    return code
 
 
 def model(frame, limit, passes=2, intensity=35, render=1, ucorr=2, vcorr=2):
@@ -354,9 +356,9 @@ def model(frame, limit, passes=2, intensity=35, render=1, ucorr=2, vcorr=2):
 
 def selftest():
     import numpy as np
-    from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
-    code = build().rstrip(b"\xcc")
+    code = build()
+    assert START + len(code) == TAIL and END - TAIL == 435
     ins = list(Cs(CS_ARCH_X86, CS_MODE_32).disasm(code, START))
     assert sum(i.size for i in ins) == len(code), "disassembly must cover every byte"
     assert ins[-1].mnemonic == "ret" and ins[0].mnemonic == "push" and ins[0].op_str == "ebp"
@@ -389,13 +391,22 @@ def selftest():
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("P3 requires assertions")
     if "--selftest" in sys.argv:
         selftest()
         sys.exit()
     new = build()
-    orig = XBE.read_bytes()[START - 0x10000:END - 0x10000]
+    stock = XBE.read_bytes()
+    assert hashlib.sha1(stock).hexdigest() == SHA1
+    pos = offset(stock, START, END - START)
+    ins = list(Cs(CS_ARCH_X86, CS_MODE_32).disasm(stock[pos:pos + END - START], START))
+    assert [i.mnemonic for i in ins[:5]] == ["push"] * 5
+    assert ins[-1].address == END - 1 and ins[-1].mnemonic == "ret"
+    assert START + len(new) == TAIL and any(i.address == TAIL for i in ins)
+    orig = stock[pos:pos + len(new)]
     out = {"name": "P3 Radiosity, PS2 behaviour (SkyGfx geometry; needs stream.ini pe_bRadiosity 1)",
            "patches": [{"va": hex(START), "orig_sha1": hashlib.sha1(orig).hexdigest(), "len": len(orig),
-                        "new": new.hex(), "note": "full rewrite of CPostEffects::Radiosity 0x24DF8E-0x24E512"}]}
+                        "new": new.hex(), "note": "CPostEffects::Radiosity body only, leaving 435 bytes for P15"}]}
     path = write_json(__file__, out)
-    print(f"{len(new.rstrip(bytes([0xcc])))} code bytes / {len(new)}; wrote {path.name}")
+    print(f"{len(new)} code bytes; wrote {path.name}")

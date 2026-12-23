@@ -1544,3 +1544,102 @@ Group those pixels by the two isolated contrasts in five-point intervals. Keep b
 **[C]** All 12 v1.6.3 deltas passed full xdelta3 decode, byte comparison and SHA-1 checks. Inputs included all four original XBEs, the USA Rev 0 and both European full disc images, and their game partitions. USA Rev 1 used its original XBE at sector 348678 of a synthetic game partition. The synthetic tests reproduced both v1.6.2 disc deltas byte for byte before checking v1.6.3. **[H]** USA Rev 1 still needs an independent check against the original full disc and its game partition.
 
 **[C]** The ZIP contains 12 deltas, two scripts and two guides. The extracted installer passed the four folder upgrade and rollback tests, rejected stale patches, preserved existing backups and detected a second run. Eight small XDVDFS test images exercised the installer's ISO and XISO paths separately from the full disc delta checks.
+
+## 2026-12-23 — Issue #7, P15 radar blips
+
+**[C] Scope and artwork.** The Xbox HUD dictionaries used here have SHA-1
+`c5f7b8740686f3bbcb023adf428fa3bfd9afb7be` (33,192 bytes) and
+`05f577854536310af12ad4cecd4c8debb9934327` (552 bytes). P15 changes only
+`default.xbe`. The source stores original 4×4 tiles drawn on 16×16 canvases,
+quantised against the Xbox endpoints. No PS2 pixels were read. All 52 cells
+had distinct endpoints in three-colour DXT1 mode. The 832 decoded selectors
+match the authored tiles across all four builds. Of 734 opaque samples, none
+uses index 3. Compared with Xbox stock, 387 transparent samples became opaque
+and eight opaque samples became transparent along the new contours. The
+reported 383 missing and 124 misindexed samples refer to a different reference
+mask. No pixel-for-pixel comparison with that mask was made.
+
+**[C] Anchors.** Instruction alignment and data references in the revision
+maps give the following VAs. The generator checks the stock jump, sprite and
+filename operands, all 20 names, the RenderWare entries and the tail boundary.
+
+| Site | USA Rev 1 | USA Rev 0 | Europe Rev 1 | Europe Rev 0 |
+|---|---|---|---|---|
+| CRadar::LoadTextures tail | 0x12B85A | 0x12B8D4 | 0x12B907 | 0x12B7A5 |
+| CTxdStore::PopCurrentTxd | 0x265400 | 0x265128 | 0x265314 | 0x265150 |
+| RadarBlipSprites | 0x6EB098 | 0x6EAE58 | 0x6EB0F8 | 0x6EAEB8 |
+| RadarBlipSpriteFilenames | 0x3C92D8 | 0x3C9098 | 0x3C9338 | 0x3C90F8 |
+| RwRasterLock | 0x29F8C0 | 0x29F6C0 | 0x29F8F0 | 0x29F730 |
+| RwRasterUnlock | 0x29F6F0 | 0x29F4F0 | 0x29F720 | 0x29F560 |
+| XboxRasterExtOff | 0x75D028 | 0x75CDE8 | 0x75D088 | 0x75CE48 |
+| P15 entry after P3 | 0x24E360 | 0x24E091 | 0x24E27D | 0x24E0B7 |
+
+**[C] Layout.** P3 retains all 978 executable bytes from v1.6.3. Removing
+the trailing fill releases 435 bytes. The five-byte jump enters 121 bytes of
+integer code followed by a 269-byte table (20 ID/mask pairs, 52 selector
+DWORDs and a terminator). The last 45 bytes retain stock contents. There is
+no SSE, padding or 0xCC in P15. Each set bit consumes one word even if a
+texture, raster or lock is unavailable. Successful locks use level 0, mode 1
+and write only at `base + 8 * block + 4`. The stub unlocks, restores the
+general registers and jumps to the original TXD pop. A custom 16×16 DXT1
+replacement at the same ID also passes the guard.
+
+**[C] Builds.** P3 and P15 selftests passed for all four revisions, as did
+the patcher and mapper selftests. The full P2–P15 set, with P8 on Europe
+only, applied to each stock XBE. All outputs are 4,018,176 bytes. Outside
+the hook and released tail they match v1.6.3 byte for byte. To reproduce
+v1.6.3 use the P3 JSON at `b284c59`. Omitting P15 with the shortened P3
+leaves the stock tail instead of the historical fill.
+
+| Edition | Experimental P2–P15 XBE SHA-1 | XeFu game timer (ms) |
+|---|---|---|
+| USA Rev 1 | `ef4f95a60ef54d78b2dba8b8daf28906f2df483f` | 3230 → 8132 |
+| USA Rev 0 | `e39e2c7c9c96f78feaefff8c9c09a9b4c0eee38e` | 3274 → 8000 |
+| Europe Rev 1 | `9ec74e56fb418047918158ef6236a29a209aae3e` | 3257 → 7829 |
+| Europe Rev 0 | `86719e559b83cf5d3b35e1933af241011e74b814` | 600 → 4572 |
+
+**[C] xemu, USA Rev 1.** Private disc copies used the same Xbox assets with
+v1.6.3 (`6a64638fa992a06ec7345dba4dc51f0e84e466a4`) and P15. GDB reads of
+all 62 populated slots (2–63) matched the expected textures. Exactly 52
+selector words changed in 20 rasters. The remaining blocks, RGB565 endpoints
+and 42 other textures matched, including the 256 index bytes and 128 palette
+bytes of the HUD2 centre. Idlewood captures cover normal blips and temporary
+radar traces arranged for inspection on the minimap and pause map. The traces
+were restored. The corrected silhouettes were visible on both displays.
+
+**[C] Persistence and guards.** One uninterrupted run produced identical
+texture addresses and hashes at initial load, during New Game, on the street
+in Jefferson and after Load Game (Ryder, slot 2). A separate GDB run stopped
+at the tail jump and temporarily supplied a null texture, null raster, width
+32, height 32 and format bytes 0 and 14 at six different IDs. All six buffers
+stayed intact and the other 14 received their intended changes. All eight
+general registers including ESP matched at the original TXD pop. The failed
+lock path was checked offline only.
+
+**[C] Radiosity.** At noon both builds entered P3 with limit 180, two filter
+passes, intensity 35 and one render pass, then returned to 0x24CD82.
+With P15, a frozen scene and the inverted P7 switch at 0x5F4B1C set to
+0 → 1 → 0 gave mean RGB levels 119.18 → 111.01 → 119.22 over a 1000×460
+window crop. Mean absolute channel differences were 8.64 (on/off) and 0.24
+(on/repeat). Some separate framebuffer reads timed out with GDB and the
+monitor unresponsive. Fresh private boots and window captures completed the
+checks. The cause of the timeouts was not established.
+
+**[C] Xenia Edge + XeFu 1.** The four clean XBEs booted through HUD loading
+into the airport introduction using a common extracted Xbox asset set.
+The timer samples above and changing frames confirm progress past the hook.
+Some code pages were unavailable for host readback, including the Europe
+Rev 0 tail. Direct verification of all 52 writes was confined to xemu.
+On USA Rev 1, separate copies of the four regression saves reached the
+opening cutscenes of Ryder, Cleaning the Hood, Catalyst and Robbing Uncle
+Sam. Each opened both cutscene assets and advanced for at least 9.6 game
+seconds. One transient host memory read during the second save required a retry.
+
+**[C] SpeedFX.** Direct controller sampling failed to spawn the test car.
+A separate diagnostic USA Rev 1 copy placed controller and counter helpers
+in unused P9 padding, preserving P3, P15 and the SpeedFX renderer. The
+Hotring Racer (502) reached 0.8058 and 0.8012 in two acceleration runs.
+Both braking phases returned to zero, with cumulative entry/return counters
+513/513 and 780/780. These checks cover mission openings and driving on
+USA Rev 1. They do not establish full mission completion, original hardware
+behaviour or save compatibility across editions.
