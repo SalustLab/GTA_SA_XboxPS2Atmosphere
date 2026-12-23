@@ -1545,7 +1545,12 @@ Group those pixels by the two isolated contrasts in five-point intervals. Keep b
 
 **[C]** The ZIP contains 12 deltas, two scripts and two guides. The extracted installer passed the four folder upgrade and rollback tests, rejected stale patches, preserved existing backups and detected a second run. Eight small XDVDFS test images exercised the installer's ISO and XISO paths separately from the full disc delta checks.
 
+<a id="p15-radar-blips"></a>
+
 ## 2026-12-23 — Issue #7, P15 radar blips
+
+**[C]** [CHA0SHACKER reported damaged Xbox radar icons](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7).
+[Commit 5357ecd](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/commit/5357ecda5629b471ae73c340b3de83cb5b378169) adds the P15 generator and patch JSONs for all four Xbox revisions.
 
 **[C] Scope and artwork.** The Xbox HUD dictionaries used here have SHA-1
 `c5f7b8740686f3bbcb023adf428fa3bfd9afb7be` (33,192 bytes) and
@@ -1607,6 +1612,13 @@ bytes of the HUD2 centre. Idlewood captures cover normal blips and temporary
 radar traces arranged for inspection on the minimap and pause map. The traces
 were restored. The corrected silhouettes were visible on both displays.
 
+**[C] Heart icon.** Only block 8 of `radar_girlfriend` (slot 21) changed.
+The decoded 16×16 texture matched the xemu readback hash. Its opacity mask
+is left-right symmetric in all 16 rows. The outline is intact.
+In the minimap capture, the left outline
+appears lighter than the right against a white road. **[S]** The colour
+difference is consistent with filtering at a fractional screen position.
+
 **[C] Persistence and guards.** One uninterrupted run produced identical
 texture addresses and hashes at initial load, during New Game, on the street
 in Jefferson and after Load Game (Ryder, slot 2). A separate GDB run stopped
@@ -1643,3 +1655,154 @@ Both braking phases returned to zero, with cumulative entry/return counters
 513/513 and 780/780. These checks cover mission openings and driving on
 USA Rev 1. They do not establish full mission completion, original hardware
 behaviour or save compatibility across editions.
+
+<a id="p16-rendering"></a>
+
+## 2026-12-23 — P16 lunar cycle prototype
+
+**[C] USA Rev 1.** At 03:40 in weather 0, looking south from Los Santos
+airport, the unmodified Xbox executable drew a full moon on days 1, 8,
+15, 16, 23 and 31 at MoonSize 3 and 7. The PS2 reference (SLUS-20946
+v1.03, CRC 399A49CA, PCSX2 software renderer, TV shader off) showed the
+bright side on the right on day 8 and on the left on day 23. The small
+remaining arc changes sides between days 15 and 16.
+
+**[C] Implementation.** The stock Xbox sprite already clips both coordinates
+and UVs. P16 compacts its argument setup at 0x23BCD4, leaving the call
+at 0x23BD5B. The shared dispatch at 0x25B490 checks the caller's return
+address against 0x23BD60 and forwards other sprites to 0x263B40. The
+helper uses the last 275 bytes of P9 (0x1694AA to 0x1695BD exclusive).
+Do not use that range for diagnostic helpers with P16. To reproduce the
+P2–P15 baseline use P9 from 5357ecd. Omitting P16 with the shortened P9
+leaves original file bytes in place of the old NOPs.
+
+The helper calls the textured Im2D setup at 0x2AB710 and flushes RW at
+0x2A0230. It copies four 28-byte vertices and appends UV1 for FVF 0x244.
+For day d at 0x55F3E0, u1 = u0/1.7 + 1 - 27d/527 and v1 = v0/1.7.
+Stage 1 takes CURRENT colour and the alpha of the existing lunar texture
+(0x5C0DF8), with linear filtering and clamped edges. This avoids any
+dependence on destination alpha. The direct D3D draw uses primitive 7.
+In a controlled xemu comparison primitive 6 produced a gap and double
+coverage with the same TL, BL, BR, TR order. Primitive 7 fixed both.
+
+**[C] State checks.** In xemu the stage-1 texture was null while its
+palette was still bound. Restore both device bindings, including the
+previous palette. For days 8 and 23 at size 7, forcing projected X to
+10, 630 and 320 for four draws each gave UV0 edges of 0.457, 0.543
+and the full interval respectively. UV1 matched the formula within
+1e-6. All 32 stage-1 states, RW and active texture cache entries,
+device texture and palette pointers and shader handles matched between
+the post-flush snapshot and sprite return. The observed stage-1
+TEXCOORDINDEX was already 1. P16 leaves it unchanged.
+
+**[C] Directed gameplay.** All 12 combinations ran on xemu and Xenia
+Edge 20261207.1 with XeFu 1 (Vulkan, exit 0) using the same USA Rev 1
+P2–P16 XBE. The table estimates bright area as a percentage of day 1
+per row, counting G > 125 and B > 110 inside the projected moon ellipse.
+
+| Renderer | Size | 1 | 8 | 15 | 16 | 23 | 31 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stock Xbox, xemu | 3 and 7 | 100 | 100 | 100 | 100 | 100 | 100 |
+| PS2 | 3 | 100 | 56.1 | 8.4 | 8.3 | 53.3 | 100 |
+| P16, xemu | 3 | 100 | 57.5 | 9.2 | 9.0 | 53.9 | 100 |
+| P16, XeFu | 3 | 100 | 56.4 | 8.0 | 7.7 | 52.6 | 100 |
+| PS2 | 7 | 100 | 61.6 | 9.5 | 9.4 | 56.1 | 100 |
+| P16, xemu | 7 | 100 | 62.4 | 10.5 | 10.3 | 57.1 | 100 |
+| P16, XeFu | 7 | 100 | 59.9 | 8.8 | 8.6 | 53.7 | 100 |
+
+**[S]** The temporal pattern and direction agree. Fence occlusion,
+post-processing and sampling differ, so these measurements cannot
+establish pixel or brightness equivalence. Dates and sizes were set
+directly. Natural rollover and sniper input remain untested.
+
+**[C] Offline.** P9 and P16 self-tests and full builds passed on all
+four revisions. Each XBE is 4,018,176 bytes and differs from P2–P15 only
+within the three P16 spans. The test disc and extracted vanilla tree
+share particle.txd SHA-1 90acecd943d6132733d51df052f95bfc1b698d5a.
+Independent asset checks and runtime tests for the other three editions,
+and physical hardware tests remain open.
+
+**[C] XeFu edge test.** A second USA Rev 1 run at size 7 turned the
+camera from south to headings 2.62 and -2.62 radians and back. Days 8
+and 23 retained their mask direction at both horizontal edges. The HUD
+remained visible over the moon, the timer advanced, and Xenia exited
+with code zero. This was a visual check, without D3D state readback.
+
+<a id="p16-builds"></a>
+
+## 2026-12-23 — P15 and P16 combined builds
+
+**[C] Inputs.** Matched each original executable to its known SHA-1.
+USA Rev 1 came from an extracted tree. USA Rev 0 and both European
+editions came from their own XDVDFS partitions. All four copies of
+`models/particle.txd` compared equal byte for byte (185,512 bytes,
+SHA-256 `bb8d63956dca812c65e4f7f4e68a607d54117277336a9a0b73e65228d9e576db`).
+The four copies of each of `hud.txd` and `hud2.txd` also matched.
+For each additional edition, xemu and Xenia Edge ran identical P2–P16
+executables with that edition's own game data in private copies.
+
+| Edition | Title ID | Combined XBE SHA-1 | xemu | Xenia Edge + XeFu 1 |
+|---|---|---|---|---|
+| USA Rev 1 | 545400A3 | `9e371c39f77276316da351259093cc16cfd367d4` | 12/12 | 12/12 |
+| USA Rev 0 | 54540082 | `9babee348fdcc597fcece5da8bf9d36814f18d26` | 12/12 | 12/12 |
+| Europe Rev 1 | 545400A4 | `bfe07537533e1255bd8c782853bed9e041215164` | 12/12 | 12/12 |
+| Europe Rev 0 | 54540086 | `180a7c0033fcee6b580878397b65d8efd4ed3679` | 12/12 | 12/12 |
+
+The USA Rev 1 row summarises the preceding experiment. The remaining
+three rows cover the additional editions described below.
+
+**[C] Radar.** On each additional xemu run both patches matched their generated
+bytes in guest memory. Before and after the lunar series, all 62 radar
+textures matched the expected data, including exactly 52 changed DXT1
+selector words across 20 icons. The centre texture and palette matched
+stock. Early controller breakpoints timed out during loading and were
+retried before sampling. On Xenia Edge 20261207.1 (Vulkan, XeFu 1),
+all three runs retained the same 62 texture names across the series,
+rendered the HUD and opened the map, then exited with code zero. Some
+guest code pages were unavailable for readback. Direct per-block checks
+were confined to xemu.
+
+**[C] Moon.** All six runs reached gameplay from a new game. At Los
+Santos airport, facing south at 03:40 in weather 0, sampled days 1, 8,
+15, 16, 23 and 31 at sizes 3 and 7. Each series showed a full disc at
+both ends, more light on the right on day 8 and on the left on day 23,
+and a small arc switching sides between days 15 and 16. Using the
+bright-area estimate above, the largest differences from USA Rev 1
+on the same emulator were 0.7 percentage points in xemu and 0.3 in
+XeFu. Against the PS2 reference they were 1.3 and 2.6 respectively.
+These are directed samples. Natural date progression, sniper input
+and physical consoles remain untested.
+
+<a id="p16-clock"></a>
+
+## 2026-12-23 — P16 clock rollover and sniper input
+
+**[C] USA Rev 1, P2–P16.** xemu and Xenia Edge 20261207.1 with XeFu 1
+ran SHA-1 `9e371c39f77276316da351259093cc16cfd367d4`. Private saves
+started on January 4 and January 3 respectively. The test set the
+initial clock to 23:57 once, left the date and MoonSize untouched and
+let the game advance through three midnights. The clock used 1,000 ms
+per game minute across midnight and at the morning samples, 50 ms on
+the way to morning and 45 ms between morning and late evening. The six
+23:59 to 00:00 transitions took 990–1,024 game timer milliseconds.
+Each advanced the date by one. This tests the game's rollover logic
+with accelerated intervals, without waiting three full days at stock speed.
+
+At 03:40 by the clock in memory (the HUD can lag by a frame), size 3,
+weather 0, looking south at Los Santos airport, the bright area decreased
+each night and the lit centroid moved right. Using the same threshold
+as above, xemu recorded 7,872, 7,138 and 6,299 pixels on days 5–7.
+XeFu recorded 23,199, 21,420 and 19,373 on days 4–6. Compare counts
+within each renderer because capture dimensions differ.
+
+**[C] Sniper.** The test then held the clock at 03:40 and moved CJ to
+the rooftop pickup at (733.433, -1356.470, 23.523) and back to the
+airport. Both games supplied weapon 34 with ten rounds. Emulated
+controller input operated the scope, aim and trigger. A horizontal shot
+below the moon consumed one round and left size 3 unchanged. Eight
+aimed shots each spent one round and produced 3 → 4 → 5 → 6 → 7 → 0
+→ 1 → 2 → 3, leaving one round. The crescent remained visible at all
+eight sizes. The illuminated width ranged from 45 to 206 capture pixels
+in xemu and from 84 to 383 in XeFu. The original direction check and
+increment at 0x26DFA7 are unchanged. These tests cover USA Rev 1 in
+emulation, without a month boundary or physical console run.

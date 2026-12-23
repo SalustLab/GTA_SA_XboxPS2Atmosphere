@@ -139,7 +139,9 @@ def build(xbe):
     cave_body = redir + (b"\x90" * pad0) + const_blob + h_env + h_spec
     cave_room = VA_ENV2_END - VA_ENV2_START
     assert len(cave_body) <= cave_room, (len(cave_body), cave_room)
-    cave_full = cave_body + b"\x90" * (cave_room - len(cave_body))
+    # P16 owns the last 275 bytes. Keep the extra alignment byte on EU Rev 1.
+    assert cave_room - len(cave_body) in (275, 276)
+    cave_full = cave_body.ljust(cave_room - 275, b"\x90")
 
     # Build hook patches
     spec_hook = asm(f"call {va_h_spec:#x}", VA_SPEC_BLOCK)

@@ -2,8 +2,16 @@
 
 Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, **[H]** Hypothesis requiring testing.
 
-> **Development builds** add P10 and P11 to v1.5. P10 darkens CJ's shadow. We're still checking which other shadows use the same setting. P11 restores the police bribe star's white material when model 1247 loads. See the [development build checks](findings.md#p10-and-p11-development-build-checks) and the two preceding entries for addresses and runtime evidence.
->
+## Current scope
+
+The [v1.6.3 release](../release/README.md) includes P14 vehicle shadows. The [v1.7.0 development builds](ROADMAP.md#v170-in-development) add P15 radar repairs and P16 moon phases to all four revisions. Only `default.xbe` changes.
+
+**[C] P15 and P3 share the original radiosity function's space.** P3 ends immediately before `0x24E360` on USA Rev 1. P15 uses the next 390 bytes for code and data. The final 45 bytes before `0x24E513` retain their stock contents. Keep the two generators together when rebuilding. The [P15 lab notes](findings.md#p15-radar-blips) list the other revisions and the build hashes.
+
+## Earlier milestones
+
+> **P10 and P11** darken CJ's shadow and restore the police bribe star's white material when model 1247 loads. See the [development build checks](findings.md#p10-and-p11-development-build-checks) and the two preceding entries for addresses and runtime evidence.
+
 > **v1.5 (2026-12-12)** adds P9 hybrid vehicle reflections and includes P2b and P2c in all four builds. P8 remains Europe-only. See [the release evidence](findings.md#v15-hybrid-vehicle-reflections) for the shader checks and hardware coverage. The original plan below records earlier decisions.
 
 > **Status 2026-10-12 (v1.1):** P7 bakes the PS2 `stream.ini` settings into the XBE, so the whole mod is `default.xbe` (`dist/SA-PS2Atmosphere-v1.1.zip`, one xdelta that works in any GUI). Boot-tested in xemu with the stock `stream.ini`. The installer's ISO output is byte-identical to that test ISO. Real hardware ✅ (user, Cerbios + XBMC4Gamers).
@@ -192,6 +200,20 @@ Key Xbox anchors [C]:
 - **P7 — ini defaults. BUILT (2026-10-12):** `patches/p7_ini_defaults.py`. The pe handlers' stores at 0x158063/84/A2/C0 → NOP (the .data pe defaults are already 8); `pe_bRadiosity` handler `setne` → `sete` (0x1580E1) and the only reader, the guard at 0x24CD4A, `je` → `jne`. So the byte 0x5F4B1C now means "radiosity off": on with no line or with `1`, off with `0`. The stock `stream.ini` gives the PS2 settings, so the release is `default.xbe` only (v1.1, sha1 84e14eef…). `requires` P2 + P3.
 - `RwRenderStateSet` = `[0x75DE80]`; `Im2DRenderIndexedPrimitive` = `[0x75DE94]`; index buffer `0x3CE82C`.
 - RW state ids: 1 raster, 6 ztest, 8 zwrite, 9 filter, 10 src, 11 dst, 12 vtxalpha, 14 fog.
+
+### P15 radar blips
+
+**[C]** At the end of `CRadar::LoadTextures` (`0x12B85A`), [P15](../patches/p15_radar_blips.py) redirects the jump to a helper after P3. It locks each eligible 16×16 DXT1 raster once, replaces the selector words in the affected blocks and unlocks the raster. It then jumps to `CTxdStore::PopCurrentTxd`. The minimap and pause map both use the repaired textures. Neither HUD dictionary changes on disk.
+
+The guard checks dimensions and format. A custom 16×16 DXT1 texture in one of the 20 affected slots will also receive the replacement selectors. The [runtime checks](findings.md#p15-radar-blips) cover null pointers, mismatched dimensions and other formats.
+
+### P16 lunar cycle
+
+**[C]** [P16](../patches/p16_moon_phases.py) uses the final 275 bytes of the former P9 padding. The helper starts at `0x1694AA` on USA Rev 1. The shared sprite dispatch at `0x25B490` checks for the moon caller's return address, `0x23BD60`. Other sprites follow the original path.
+
+The moon uses a single triangle fan. Stage 0 samples `coronamoon`. Stage 1 takes the colour from stage 0 and the alpha from `lunar`. The helper derives the mask coordinates from the clipped sprite and the day of the month. The same calculation works for all eight sizes. After drawing, it restores the previous texture, palette, stage states and vertex shader.
+
+See the [rendering notes](findings.md#p16-rendering), [combined build hashes](findings.md#p16-builds) and [clock and sniper checks](findings.md#p16-clock).
 
 ## 10. Shader modifications
 
