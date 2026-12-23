@@ -28,55 +28,7 @@ START, END = A(0x24F007), A(0x24F133)      # original function, 300 bytes (ret a
 BLUR_ENABLE = A(0x3CE7AD)                    # .data byte, 1 in the stock XBE; gates the blur pass 0x24ECAA
 
 
-PE_OFFSETS = A(0x3CE808)                     # int left, top, right, bottom (stream.ini pe_leftx..; PS2 8, Xbox 16)
 QUAD = A(0x5C7318)                           # 4 Im2D verts, stride 28, UV at +0x14/+0x18: v0 TL, v1 BL, v2 BR, v3 TR
-
-
-def _pass2(blur):
-    """Pass 2 draw. blur (P2): LINEAR + a stack copy of the quad with UVs shifted by pe/16 texels (PS2 fb')."""
-    if not blur:
-        return """
-        add esp, 0x10
-        lea esi, [ebp + 0xc]
-        mov dl, byte ptr [ebp + 0xf]
-        call pack_draw                      # pass 2: c2*S, A=a2"""
-    shifts = ""                             # SkyGfx corners: left v0,v1; top v0,v3; right v2,v3; bottom v1,v2
-    for i, (a, v, uv) in enumerate([(0, (0, 1), 0x14), (1, (0, 3), 0x18), (2, (2, 3), 0x14), (3, (1, 2), 0x18)]):
-        p, q = (8 + n * 28 + uv for n in v)
-        shifts += f"""
-        fild dword ptr [{PE_OFFSETS + 4 * a:#x}]
-        fidiv dword ptr [esp + {4 * (i & 1)}]   # / (16 * raster w|h)
-        fld dword ptr [esp + {p}]
-        fadd st(0), st(1)
-        fstp dword ptr [esp + {p}]
-        fadd dword ptr [esp + {q}]
-        fstp dword ptr [esp + {q}]"""
-    return f"""
-        push 2
-        push 9
-        call edi           # filter LINEAR (pass 2 only)
-        add esp, 0x18
-        lea esi, [ebp + 0xc]
-        mov dl, byte ptr [ebp + 0xf]
-        call pack                           # c2*S, A=a2 into the quad
-        sub esp, 0x70
-        push edi
-        mov esi, {QUAD:#x}
-        lea edi, [esp + 4]
-        push 0x1c
-        pop ecx
-        rep movsd dword ptr es:[edi], dword ptr [esi]   # quad -> stack; the original stays unshifted for next frame
-        pop edi
-        mov eax, dword ptr [{A(0x5f4b28):#x}]  # copy raster: RwRaster width +0xC, height +0x10
-        mov ecx, dword ptr [eax + 0xc]
-        shl ecx, 4
-        mov edx, dword ptr [eax + 0x10]
-        shl edx, 4
-        push edx
-        push ecx                            # [esp] 16w, [esp+4] 16h, quad copy at esp+8{shifts}
-        lea eax, [esp + 8]
-        call draw
-        add esp, 0x78"""
 
 
 def _helpers(blur, s):
@@ -111,7 +63,43 @@ def _helpers(blur, s):
     return f"""
     pack_draw:
         call pack
-        mov eax, {QUAD:#x}
+        mov eax, dword ptr [{A(0x5f4b28):#x}]
+        mov ecx, dword ptr [esp + 4]        # divisor: 4 on pass 1, 2 on pass 2
+        mov edx, ecx
+        imul ecx, dword ptr [eax + 0xc]     # raster width
+        imul edx, dword ptr [eax + 0x10]    # raster height
+        push edx
+        push ecx
+        sub esp, 0x70
+        push edi
+        mov esi, {QUAD:#x}
+        lea edi, [esp + 4]
+        push 0x1c
+        pop ecx
+        rep movsd dword ptr es:[edi], dword ptr [esi]  # fresh copy for each draw
+        pop edi
+        fld1
+        fidiv dword ptr [esp + 0x74]        # dv = 1 / (divisor * height)
+        fld1
+        fidiv dword ptr [esp + 0x70]        # du = 1 / (divisor * width)
+        mov eax, esp
+        push 4
+        pop ecx
+    shift:
+        fld dword ptr [eax + 0x14]
+        fadd st(0), st(1)
+        fstp dword ptr [eax + 0x14]
+        fld dword ptr [eax + 0x18]
+        fadd st(0), st(2)
+        fstp dword ptr [eax + 0x18]
+        add eax, 0x1c
+        loop shift
+        fstp st(0)
+        fstp st(0)
+        mov eax, esp
+        call draw
+        add esp, 0x78
+        ret 4
     draw:                                   # eax -> 4 Im2D verts{draw.replace("{verts}", "eax")}{pack}
         ret"""
 
@@ -129,9 +117,9 @@ def build(k=1.0, blur=False, start=START, end=END):
         inc ebx
         xor esi, esi
         mov edi, dword ptr [{A(0x75de80):#x}]  # RwRenderStateSet, callee-saved register
-        push ebx
+        push {"2" if blur else "ebx"}
         push 9
-        call edi           # filter NEAREST
+        call edi           # P2: LINEAR throughout, P1: NEAREST
         push esi
         push 0xe
         call edi           # fog off
@@ -158,6 +146,7 @@ def build(k=1.0, blur=False, start=START, end=END):
         or dword ptr [{A(0x36e280):#x}], 0x800
         lea esi, [ebp + 8]
         mov dl, 0xff
+        {"push 4" if blur else ""}
         call pack_draw                      # pass 1: c1*S, A=FF
         push 5
         push 0xa
@@ -165,7 +154,11 @@ def build(k=1.0, blur=False, start=START, end=END):
         push 2
         push 0xb
         call edi           # dst ONE
-{_pass2(blur)}
+        add esp, 0x10
+        lea esi, [ebp + 0xc]
+        mov dl, byte ptr [ebp + 0xf]
+        {"push 2" if blur else ""}
+        call pack_draw                      # pass 2: c2*S, A=a2
         mov dword ptr [{A(0x36bbf8):#x}], 4  # restore MODULATE
         or dword ptr [{A(0x36e280):#x}], 0x800
         push 2
@@ -197,7 +190,7 @@ def build(k=1.0, blur=False, start=START, end=END):
     code, _ = Ks(KS_ARCH_X86, KS_MODE_32).asm(asm, start)
     code = bytes(code)
     assert len(code) <= end - start, f"{len(code)} bytes > {end - start}"
-    return code + b"\xcc" * (end - start - len(code)), s
+    return code.ljust(end - start, b"\x90" if blur else b"\xcc"), s
 
 
 if __name__ == "__main__":

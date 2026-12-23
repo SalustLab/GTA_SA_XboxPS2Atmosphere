@@ -1732,6 +1732,10 @@ with code zero. This was a visual check, without D3D state readback.
 
 ## 2026-12-23 — P15 and P16 combined builds
 
+These hashes cover the original P15 and P16 combination. For the
+development build with the new default blur, use the
+[updated XBE hashes](#p2-bilinear-builds).
+
 **[C] Inputs.** Matched each original executable to its known SHA-1.
 USA Rev 1 came from an extracted tree. USA Rev 0 and both European
 editions came from their own XDVDFS partitions. All four copies of
@@ -1806,3 +1810,198 @@ eight sizes. The illuminated width ranged from 45 to 206 capture pixels
 in xemu and from 84 to 383 in XeFu. The original direction check and
 increment at 0x26DFA7 are unchanged. These tests cover USA Rev 1 in
 emulation, without a month boundary or physical console run.
+
+<a id="p2-bilinear-builds"></a>
+
+## 2026-12-23 — P2 bilinear quarter- and half-texel samples
+
+**[C] Integrated builds.** A is the P2–P16 build at `0446e19`. All four
+SHA-1s matched the [combined builds](#p16-builds) above. B makes
+bilinear sampling at +0.25 and +0.50 texel the default on all four
+revisions. Only the 504-byte P2 body differs in each full executable.
+The 368 bytes of code end in a return followed by 136 NOPs. The table
+gives virtual addresses with exclusive end points. The last column is
+the SHA-1 of B without any test probes.
+
+| Edition | P2 span | SpeedFX call | P2c helper | P2b start | B, 4,018,176 bytes |
+|---|---|---|---|---|---|
+| USA Rev 1 | 0x24ECAA–0x24EEA2 | 0x24E9A0 | 0x24F105 | 0x24F114 | `82bdd34782b8bf02f19b10a21fac1bbf7ec3b4ad` |
+| USA Rev 0 | 0x24E9DB–0x24EBD3 | 0x24E6D1 | 0x24EE36 | 0x24EE45 | `44a8573c730c26cd0ed861f7c65157ba5bfb3e87` |
+| Europe Rev 1 | 0x24EBC7–0x24EDBF | 0x24E8BD | 0x24F022 | 0x24F031 | `69a134f4856391849b6a1b9f52f6076a401a5ba6` |
+| Europe Rev 0 | 0x24EA01–0x24EBF9 | 0x24E6F7 | 0x24EE5C | 0x24EE6B | `99bec074a679f957e0f7a13277e8f227c4a287df` |
+
+**[C] Sampling.** The two existing indexed draws use LINEAR. After
+packing the vertex colour, each draw copies all four 28-byte vertices
+from 0x5C7318 to its own stack frame. Add 1/(d × width) to U and
+1/(d × height) to V, with d = 4 then 2. Each pass starts at the
+unshifted UVs. The offsets are now fixed independently of the four
+`pe_*` fields. P7 still supplies 8 in each field. The x87 loop pops
+both increments before drawing and uses no XMM registers. The blend
+pairs remain ONE/ZERO and SRCALPHA/ONE. The same tail restores MODULATE,
+marks it dirty and restores filtering, depth, raster and blend states. The old blur
+call at 0x24CC89 stays disabled. P3, P6b, P7 and the P2b/P2c tail are
+byte-identical to A. No external file or extra pass is required.
+
+**[C] Regression checks.** The new P2 self-test failed on the original
+point sample on all four targets. After the change, 64 generator checks
+and seven tool checks passed. Regeneration matched the four manifests.
+Checked stock SHA-1, mapped file spans, Capstone instructions, helper
+targets, register saves and restores, stack clean-up, original P1 output,
+dependencies and non-overlap. Applying all 16 US or 17 European manifests
+gave 45 or 46 writes respectively. Negative controls rejected a missing
+P2, a P1 overlap and a wrong input hash. In xemu on all four builds,
+the 1024×512 raster gave (+0.25, +0.25) then (+0.50, +0.50) at every
+vertex. Checked packed RGBA, the persistent UVs, EBX, ESI, EDI, EBP,
+ESP and deferred colour state across the live call.
+
+### Fixed views and camera motion
+
+**[C] Native xemu, USA Rev 1.** Captured 640×480 frames before display
+gamma. Paused simulation, set the same camera for each draw and checked
+the incoming colours. The Grove Street camera was at (2491, −1656, 18),
+yaw 170°, pitch −16°. The lamp-post crop matched the in-memory prototype
+in all four views, with zero mean absolute luma difference in
+[160,220) × [85,220). At the airport the camera was at (1704, −2471,
+15.6), yaw −25°, pitch 10°. The Stretch had a slightly different pose
+from the prototype session. Each A/B pair shares one pose.
+
+The table reports the RMS of the largest absolute 8-bit luma changes
+between adjacent rows along the lamp post and eave, or between adjacent
+columns along the roof. Lower scores indicate softer steps. Reduced
+contrast can also lower the score.
+
+| Feature | Weather | Time | A | B | Change |
+|---|---:|---:|---:|---:|---:|
+| Lamp post | 0 | 12:00 | 33.63 | 26.08 | −22.4% |
+| Lamp post | 0 | 19:00 | 43.38 | 27.81 | −35.9% |
+| Eave | 0 | 19:00 | 56.30 | 37.35 | −33.7% |
+| Lamp post | 2 | 20:00 | 52.49 | 33.39 | −36.4% |
+| Lamp post | 9 | 12:00 | 53.31 | 33.39 | −37.4% |
+| Stretch roof | 0 | 12:00 | 31.19 | 24.45 | −21.6% |
+| Stretch roof | 0 | 19:00 | 46.54 | 30.61 | −34.2% |
+| Stretch roof | 0 | 00:00 | 15.13 | 11.17 | −26.2% |
+
+**[C] Detail and motion.** Across 21 views from 169.90° to 170.10°
+in 0.01° steps, the RMS difference between adjacent views in a band
+extending five pixels either side of the lamp post fell from 8.42 to
+5.87. In the four Grove Street views horizontal RMS contrast fell
+3.1–14.9% in the window crop and 10.6–30.7% in the palm crop
+[345,440) × [170,225). For a daylight wire at rows 32–73, the RMS
+deviation of its weighted centre from a straight line changed from
+0.197 to 0.193 pixel. Mean peak contrast above the local threshold
+fell from 93.6 to 89.6. The absolute change in mean central RGB stayed
+below 0.19/255 per channel in all seven fixed views. The health sample
+matched exactly and the clock differed by at most one level. Luma
+differences between the last two columns and between the last two rows
+fell in all seven pairs on the unscaled path.
+
+### SpeedFX and issue #3
+
+**[C] Driving.** Used private copies of the games and storage. Spawned
+a Hotring Racer (502) via controller input. Staged two opposing runs at
+Los Santos International, weather 0 at 20:00, camera mode 3. Repositioned
+the stopped car between runs at x = 1380 or 1836, y = −2493. The virtual
+controller accelerated, steered, moved the camera and braked. The game
+supplied the speed, gate and camera response throughout each run.
+The force-max byte stayed clear at the sampled points. Each build
+started below threshold, crossed all seven bands from 0.60 through
+1.00, sustained the effect and stopped refreshing on deceleration,
+twice. The second run included a shallow turn and a camera orbit.
+
+**[C] Execution evidence.** xemu booted B and checked its live code.
+Switched the complete P2 span at ColourFilter entry for A and checked
+its hash, then restored B. Traced the argument at 0x24CC60 and, on
+active frames, entry to 0x24F105 with return address 0x24E9A5, COPY
+at 0x24BB7B with return address 0x24F10A, SETUP at 0x24C268 and return
+to 0x24CC65. The old freeze address 0x24F10A is the instruction after
+the COPY call. The helper still **starts at 0x24F105**.
+
+Xenia Edge 20261207.1 (Vulkan, XeFu 1) ran separate diagnostic copies
+of A and B. One probe supplied controller input. The other counted
+SETUP calls only with the SpeedFX return address, after COPY returned,
+and recorded the input float. Both probes used spare code space outside
+P2. Checked that P2, P2b and P2c matched the clean builds byte for byte.
+After braking, counters stayed flat for another 40 controller polls.
+The clean B executables also booted separately on all four revisions
+with advancing game time. Those boots establish compatibility through
+gameplay entry. The XeFu driving counts below come from the probes.
+
+**[C] Measurements.** Counts are refreshes on the outbound/return
+legs. The last two columns give the peak SpeedFX argument and active
+iterations per wall-clock second for A and B. During intervals where
+the counter advanced, counted traced game iterations in xemu and
+controller polls in XeFu. Neither measure gives GPU frame time.
+
+| Environment | Edition | A counts | B counts | Peak A / B | Active Hz A / B |
+|---|---|---:|---:|---:|---:|
+| xemu | USA Rev 1 | 300/251 | 302/251 | 1.101 / 1.101 | 29.71 / 29.73 |
+| XeFu 1 | USA Rev 1 | 245/214 | 252/217 | 1.095 / 1.097 | 27.80 / 28.93 |
+| xemu | USA Rev 0 | 291/242 | 293/242 | 1.100 / 1.100 | 29.72 / 29.69 |
+| XeFu 1 | USA Rev 0 | 252/217 | 254/216 | 1.099 / 1.100 | 28.98 / 28.84 |
+| xemu | Europe Rev 1 | 306/252 | 310/253 | 1.101 / 1.101 | 29.63 / 29.55 |
+| XeFu 1 | Europe Rev 1 | 259/221 | 262/218 | 1.098 / 1.101 | 29.80 / 29.63 |
+| xemu | Europe Rev 0 | 303/251 | 303/252 | 1.101 / 1.101 | 29.69 / 29.69 |
+| XeFu 1 | Europe Rev 0 | 257/218 | 258/218 | 1.101 / 1.099 | 29.14 / 29.54 |
+
+All 32 legs completed. The first observed active inputs ranged from
+0.6001 to 0.6122. Each active interval lasted 7.16–10.41 seconds of
+wall time. The return runs reached 2.64–4.02° of heading change. The
+counter totals were 4,079 in A and 4,101 in B. At onset, high speed
+and maximum on the outbound leg, the largest absolute A/B saturation
+gap in the sky was 0.108 percentage point in xemu and 0.007 in XeFu.
+Used the mean RGB statistic from issue #3 in [320,470) × [65,120)
+after resizing the game area to 640×480. Compare within each emulator.
+The camera had different angles early in the run and during turns.
+
+**[C] Directed sweep, separate from driving.** Froze the lamp-post
+view at 19:00 in xemu USA Rev 1. Set the gate and input for one frame
+at a time, restoring them after the original renderer returned. The
+RMS step scores in order (off, 0.60, 0.70, 0.80, 0.90, 0.93, 0.96,
+1.00, off) were 43.38, 37.15, 31.92, 27.20, 27.20, 23.55, 23.58,
+20.37, 43.38 in A and 27.81, 23.51, 20.15, 17.17, 17.17, 15.11,
+15.13, 12.89, 27.81 in B. The reductions at maximum were 53.0% and
+53.7%. At maximum, window contrast fell from 11.71 in A to 10.71 in B
+(−8.5%). Saturation in [385,575) × [290,440) went from 38.07% to
+36.72% in A and from 38.09% to 36.79% in B. The largest A/B difference
+across the sweep was 0.093 percentage point. Both final off frames
+matched their respective starting frames pixel for pixel.
+
+**[C] Issue #3 view, 20:00.** Returned to Grove Street on foot at
+(2488.2, −1665.5, 13.34), weather 0, in a separate USA Rev 1 xemu boot.
+Repeated off → maximum → off → maximum → off using the pavement and
+horizontal luma regions defined in issue #3. Measured after eight
+draws per state. Mean saturation changed by less than 0.001 percentage
+point in A and by +0.0082 in B. Mean absolute horizontal steps fell
+37.7% and 37.0% respectively. This confirms that SpeedFX was visible
+while pavement colour held.
+
+**[C] Isolated timing.** In that frozen scene ran ABBA then BAAB,
+discarding five warm-up draws per block and timing 75, for 300 draws
+per build per state. Measured 30.01 / 30.00 Hz with SpeedFX off and
+29.99 / 29.97 Hz at maximum. These capped rates include debugger
+overhead and cannot quantify remaining GPU headroom.
+
+**[C] Test limitations.** Discarded earlier XeFu probe layouts that
+failed during boot or input polling. One such layout also failed on A.
+The final diagnostic hooks used the 60 spare bytes at the end of the
+P12 allocation. No probes are in the manifests or final XBEs. Switched
+to window captures for driving after debugger framebuffer read timeouts.
+Re-ran the US and Europe Rev 0 xemu pairs after large timing variation
+with concurrent emulators. The USA Rev 0 rate over both full runs
+changed from 27.98/24.26 Hz under load to 29.65/29.70 Hz in isolation.
+Some window captures include different game messages or a shader
+compilation notice. Matched framebuffer comparisons use the fixed views.
+
+**[S] Interpretation.** The refreshed copy still carries the filtered
+colours. The SpeedFX progression and displaced edges are present in
+both builds. No new double image, lingering trail, first-activation
+freeze or consistent throughput loss was apparent in these tests.
+The HUD, radar, text, pause menu and map remained legible. Lighting and
+radiosity looked consistent in matched views. Foliage and fine texture
+lose contrast, especially when the first pass carries more weight.
+The smaller steps do not recover missing detail in wires.
+
+**[H] Open questions.** Long drives with tighter bends, internally
+scaled rendering and frame pacing on an original Xbox or Xbox 360
+remain untested. These short emulator runs cannot rule out rare stalls
+or establish the preferred amount of softening.
