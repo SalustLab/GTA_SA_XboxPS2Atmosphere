@@ -2005,3 +2005,66 @@ The smaller steps do not recover missing detail in wires.
 scaled rendering and frame pacing on an original Xbox or Xbox 360
 remain untested. These short emulator runs cannot rule out rare stalls
 or establish the preferred amount of softening.
+
+## 2026-12-24 — P16 across month boundaries
+
+**[C] USA Rev 1, build B above.** xemu and Xenia Edge 20261207.1
+with XeFu 1 each passed all 12 month changes, including December to
+January. Each case set the starting date and sampled the moon at
+03:40, then set the time to 23:58. The game advanced through midnight
+at 1,000 ms per game minute. The test observed 23:59 and 00:00
+986–1,040 game timer milliseconds apart, then set only the time to
+03:39 for the next 03:40 sample. All 24 transitions reached day 1
+of the expected month. MoonSize stayed at 3.
+
+**[C] Stock calendar.** The clock increments the day at `0xEBD86`
+and rolls over on equality as well as overflow at `0xEBDC9`–`0xEBDDE`.
+The clock code and month table at `0x3C60AC` match stock. In this
+midnight path, February ends on day 28, April, June, September and
+November on day 29, and the other months on day 30. The direct
+day 31 rendering test therefore covers a different case.
+
+Bright pixels at Los Santos airport, weather 0, using the P16 threshold
+above and the same view within each emulator:
+
+| Sample | xemu | XeFu 1 |
+|---|---:|---:|
+| Last day, February | 9,065 | 24,753 |
+| Last day, months ending on day 29 | 9,469 | 25,880 |
+| Last day, months ending on day 30 | 9,541 | 26,122 |
+| First day, every month | 9,540 | 26,129 |
+
+February showed the largest visible change. After December rolled over,
+three further midnights with only time adjustments took January from
+day 1 to day 4. Bright area continued to decrease on days 2–4
+(9,466, 9,082 and 8,521 pixels in xemu, 25,892, 24,804 and 23,232
+in XeFu). This run covers directed
+emulator tests on one revision. It does not cover physical hardware,
+save-related time jumps or uninterrupted months of gameplay.
+
+### PS2 reference for the same 12 boundaries
+
+**[C] PCSX2 2.9.254, USA v1.03, SLUS-20946, CRC 399A49CA.**
+The live clock code at `0x22CF70`–`0x22CFFF` and the 12 month
+lengths at `0x5F9B28` matched the original ELF. The game increments
+the day at `0x22CF84` and compares it with the table at `0x22CFD0`.
+Equality advances the month, as on Xbox.
+
+Each case started on the penultimate day (month `0x66B7A4`, day
+`0x66B7A8`). The test set the time and weather but left the date alone. The game
+advanced through both midnights at 1,000 ms per game minute with
+the original controller call restored. All 12 last days and all 12
+first days matched Xbox, including 30 December to 1 January.
+
+At 03:40, size 3, the last night of February had 94.9% of the next
+morning's bright area (8,985/9,470 pixels), compared with 95.0% in
+xemu and 94.7% in XeFu. Day 29 measured 99.1–99.2% and day 30
+rounded to 100.0% on PS2. January days 1–4 measured 9,425, 9,316,
+8,896 and 8,324 pixels in the same view after the December rollover.
+
+The initial run showed weather changes and a mixed clock read.
+The repeat checked weather 0 at each capture and required two
+matching clock reads. A hospital respawn interrupted the series.
+November and December were repeated at the airport, as was January
+after a 0.5% variation on day 30. Counts use the day 1 reference
+for each camera position. These are directed emulator observations.
