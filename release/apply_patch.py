@@ -25,12 +25,16 @@ sys.path.append(os.path.dirname(HERE))  # repo layout: xdvdfs_extract.py sits on
 from xdvdfs_extract import SECTOR, image_files  # noqa: E402
 
 XBE = {  # stock default.xbe SHA1 -> (patched SHA1, xdelta file)
-    "10efb868f13d6944aa6684a52cac5156393f14c5": ("6a64638fa992a06ec7345dba4dc51f0e84e466a4", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
-    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("bfefdfa43a2f6bf10ee40a78f5e36f1df3ee8924", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
-    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("e1d93ebc2cdde2e802262dfaf7fecf4de11d781a", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
-    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("398ec233ccb4e193f73cacc719c53863b7ff539b", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
+    "10efb868f13d6944aa6684a52cac5156393f14c5": ("82bdd34782b8bf02f19b10a21fac1bbf7ec3b4ad", "GTA SA (USA) Rev 1/default.xbe.xdelta"),  # USA Rev 1
+    "1ceae5be753b3675ce8c5c79d7f496dfc0ad597d": ("44a8573c730c26cd0ed861f7c65157ba5bfb3e87", "GTA SA (USA) Rev 0/default.xbe.xdelta"),  # USA Rev 0
+    "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3": ("69a134f4856391849b6a1b9f52f6076a401a5ba6", "GTA SA (Europe) Rev 1/default.xbe.xdelta"),  # Europe Rev 1
+    "7a424b08e79a4feba39ec8acf2168c6c94bc0b5a": ("99bec074a679f957e0f7a13277e8f227c4a287df", "GTA SA (Europe) Rev 0/default.xbe.xdelta"),  # Europe Rev 0
 }
 OLDER = {
+    "6a64638fa992a06ec7345dba4dc51f0e84e466a4": "PS2 Atmosphere v1.6.3 (USA Rev 1)",
+    "bfefdfa43a2f6bf10ee40a78f5e36f1df3ee8924": "PS2 Atmosphere v1.6.3 (USA Rev 0)",
+    "e1d93ebc2cdde2e802262dfaf7fecf4de11d781a": "PS2 Atmosphere v1.6.3 (Europe Rev 1)",
+    "398ec233ccb4e193f73cacc719c53863b7ff539b": "PS2 Atmosphere v1.6.3 (Europe Rev 0)",
     "ee0f1b06bb02643ceb581bfd9d468254f3a66068": "PS2 Atmosphere v1.6.2 (USA Rev 1)",
     "85f3590c9effcb5b193d7ac8733fd1b7f6438e4d": "PS2 Atmosphere v1.6.2 (USA Rev 0)",
     "12b93cd7e127d7be0aca3954115718c0bab3f9a6": "PS2 Atmosphere v1.6.2 (Europe Rev 1)",

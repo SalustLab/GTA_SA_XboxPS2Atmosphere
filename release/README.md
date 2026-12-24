@@ -1,20 +1,20 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.6.3
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.7.0
 
-v1.6.3 brings back the soft edges of PS2 vehicle shadows. The Xbox game already includes the textures for cars, bikes, helicopters and planes. Boats, trains and the Vortex keep their Xbox shadows.
+The moon now changes phase with the in-game date. You can still shoot it with the sniper rifle to change its size. The colour filter softens jagged edges on objects such as lamp posts and rooftops.
 
-Car and bike shadows fade out sooner as the camera pulls back. You may see a gap in the shadow where the road meets a kerb. CJ's shadow and the shadows on buildings haven't changed since v1.6.2.
+The game repairs 20 icons on the minimap and pause map when it loads the HUD. If you use custom 16×16 DXT1 icons in those slots, the repair also affects them. The texture files on disc stay untouched.
 
-**Upgrading from v1.6.2 or earlier?** Restore the original `default.xbe` or disc image before applying v1.6.3. This package includes the previous fixes.
+**Upgrading from v1.6.3 or earlier?** Restore the original `default.xbe` or disc image before applying v1.7.0. This package includes the previous fixes.
 
 ## Other features
 
+- Soft-edged vehicle shadows from v1.6.3. Boats, trains and the Vortex keep their Xbox shadows.
 - The [Los Santos riots fix from v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1) keeps the streets visible near the end of the story.
 - The v1.6.2 lighting fix for cars that looked almost black or brown on the side facing away from the sun.
 - Darker shadows under CJ and other pedestrians.
 - The bright yellow highlight on the police bribe star.
 - Xbox vehicle reflections with PS2 paint and highlight settings.
 - The PS2 colour filter, including the warm orange or green tint from `timecyc.dat`. The filter stays on during high-speed blur.
-- The soft PS2 blur on that filter.
 - The PS2 radiosity glow on bright areas.
 - PS2-style building lighting: stronger ambient light, softer baked light.
 - PS2 alpha test on foliage, so palms, trees and power lines look full and continuous.
@@ -57,12 +57,12 @@ The disc patches require the Redump layout. We checked both formats against orig
 
 If you patched `default.xbe`, check its SHA1 before putting it back in the game folder.
 
-| Version | Patched `default.xbe` SHA1 for v1.6.3 |
+| Version | Patched `default.xbe` SHA1 for v1.7.0 |
 |---|---|
-| USA Rev 1 | `6A64638FA992A06EC7345DBA4DC51F0E84E466A4` |
-| USA Rev 0 | `BFEFDFA43A2F6BF10EE40A78F5E36F1DF3EE8924` |
-| Europe Rev 1 | `E1D93EBC2CDDE2E802262DFAF7FECF4DE11D781A` |
-| Europe Rev 0 | `398EC233CCB4E193F73CACC719C53863B7FF539B` |
+| USA Rev 1 | `82BDD34782B8BF02F19B10A21FAC1BBF7EC3B4AD` |
+| USA Rev 0 | `44A8573C730C26CD0ED861F7C65157BA5BFB3E87` |
+| Europe Rev 1 | `69A134F4856391849B6A1B9F52F6076A401A5BA6` |
+| Europe Rev 0 | `99BEC074A679F957E0F7A13277E8F227C4A287DF` |
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -86,16 +86,16 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 - **A folder:** `default.xbe` is patched and the original is kept as `default.xbe.bak`.
 - **An `.iso` / `.xiso`:** a full copy is saved as `<name>.iso.bak` first, so you need as much free space as the image takes. Then `default.xbe` is patched inside the image.
 
-The script selects the patch by the SHA1 of `default.xbe`. It verifies the patched XBE's size and SHA1 before writing to your game. It preserves any existing `.bak`. Running it again on v1.6.3 reports `already patched`.
+The script selects the patch by the SHA1 of `default.xbe`. It verifies the patched XBE's size and SHA1 before writing to your game. It preserves any existing `.bak`. Running it again on v1.7.0 reports `already patched`.
 
 ## Upgrading from an earlier version
 
-If you used the script, copy the original `default.xbe.bak` over `default.xbe`, or restore the matching `.iso.bak` or `.xiso.bak` for a disc image. Apply v1.6.3 once to that original. This also applies to the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
+If you used the script, copy the original `default.xbe.bak` over `default.xbe`, or restore the matching `.iso.bak` or `.xiso.bak` for a disc image. Apply v1.7.0 once to that original. This also applies to the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
 
 ## Options
 
 - **Turn the radiosity glow off:** add the line `pe_bRadiosity 0` to `stream.ini`.
-- The blur is fixed at the PS2 value. The `pe_*` lines in `stream.ini` are ignored.
+- The colour filter uses fixed blur offsets. Changing the blur settings in `stream.ini` has no effect.
 
 ## Recommended setting
 
@@ -108,6 +108,8 @@ Put the original `default.xbe` back: rename `default.xbe.bak` → `default.xbe`,
 ## Credits
 
 The PS2 rendering behaviour follows aap's [SkyGfx](https://github.com/aap/skygfx) research and the [gta-reversed](https://github.com/gta-reversed/gta-reversed) project. The Xbox patches are original x86 code.
+
+Thanks to CHA0SHACKER for reporting the [damaged radar icons](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7) and to NKane for pointing out the jagged edges.
 
 Thanks to mkardi for the screenshots and to CHA0SHACKER for pointing out how much the sharp edges stood out in [#8](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8).
 

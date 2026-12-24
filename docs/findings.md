@@ -2068,3 +2068,51 @@ matching clock reads. A hospital respawn interrupted the series.
 November and December were repeated at the airport, as was January
 after a 0.5% variation on day 30. Counts use the day 1 reference
 for each camera position. These are directed emulator observations.
+
+<a id="v170-hardware"></a>
+
+## 2026-12-24 — v1.7.0 on original Xbox hardware (USA Rev 0)
+
+**[C]** The maintainer tested the moon (P16), radar blips (P15) and
+bilinear blur (P2) on an original Xbox and reported no issues with
+any of the three. The installed USA Rev 0 executable (Title ID
+`54540082`) matched the development build from `25c7718` on FTP
+readback (SHA-1 `44a8573c730c26cd0ed861f7c65157ba5bfb3e87`).
+
+## 2026-12-24 — v1.7.0 on Xbox 360 hardware (USA Rev 1)
+
+**[C]** The maintainer tested the moon (P16), radar blips (P15) and
+bilinear blur (P2) on an Xbox 360 via backwards compatibility and
+reported no issues with any of the three. The installed USA Rev 1
+executable (Title ID `545400A3`) matched the development build from
+`25c7718` on FTP readback (SHA-1 `82bdd34782b8bf02f19b10a21fac1bbf7ec3b4ad`).
+
+<a id="v170-package"></a>
+
+## 2026-12-24 — v1.7.0 package verification
+
+**[C]** All four executables match the P2 bilinear build B hashes.
+The two USA executables also match the files tested on hardware.
+All 72 self-test runs passed.
+
+| Revision | XBE | XISO and full ISO |
+|---|---|---|
+| USA Rev 1 | Original | Original XBE with synthetic data elsewhere |
+| USA Rev 0 | Original | Original disc and its game partition |
+| Europe Rev 1 | Original | Original disc and its game partition |
+| Europe Rev 0 | Original | Original disc and its game partition |
+
+All 12 deltas decoded with xdelta3. Each output matched its expected
+contents byte for byte. Only `default.xbe` changed. For USA Rev 1 the
+test also reproduced both v1.6.3 disc patches byte for byte. An original
+USA Rev 1 disc image remains unverified.
+
+The ZIP contains the 12 patches, two Python files and two guides.
+On all four revisions the installer preserved backups, recognised a
+second run and refused older builds and mismatched patches. Restoring
+the original allowed an upgrade from v1.6.3 and a rollback. Separate
+small XDVDFS fixtures covered in-place ISO and XISO installation.
+
+**Archive SHA-256** for `SA-PS2Atmosphere-v1.7.0.zip`
+
+`6fe1e71e0b180c81b902b23bd4b42b6de92378583d9dd7c58c086e682cc5c579`

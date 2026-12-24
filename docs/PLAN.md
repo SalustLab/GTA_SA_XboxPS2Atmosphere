@@ -4,7 +4,7 @@ Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, *
 
 ## Current scope
 
-The [v1.6.3 release](../release/README.md) includes P14 vehicle shadows. The [v1.7.0 development builds](ROADMAP.md#v170-in-development) add P15 radar repairs and P16 moon phases to all four revisions. Only `default.xbe` changes.
+[v1.7.0](../release/README.md) includes P15 radar repairs, P16 moon phases and the revised [P2 bilinear blur](findings.md#p2-bilinear-builds) on all four revisions. Only `default.xbe` changes.
 
 **[C] P15 and P3 share the original radiosity function's space.** P3 ends immediately before `0x24E360` on USA Rev 1. P15 uses the next 390 bytes for code and data. The final 45 bytes before `0x24E513` retain their stock contents. Keep the two generators together when rebuilding. The [P15 lab notes](findings.md#p15-radar-blips) list the other revisions and the build hashes.
 

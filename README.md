@@ -77,6 +77,12 @@ Look below the rear door of the Stretch. On the right, the shadow fades into the
 
 The Xbox game still has the PS2 shadow textures and the code to project them onto the ground. I switched the projector back on for cars, motorbikes, BMX bikes, trailers, helicopters and planes. The game still sets the shadow strength according to the time of day and weather.
 
+### Moon phases
+
+The moon changes with the in-game date, just as it does on PS2. These three shots show the same patch of sky at 03:40. You can still shoot the moon with the sniper rifle to change its size.
+
+![The full moon on day 1 and opposite crescents on days 8 and 23 in xemu.](docs/media/moon_phases.png)
+
 ## What changes, what stays
 
 <table>
@@ -88,7 +94,8 @@ The Xbox game still has the PS2 shadow textures and the code to project them ont
 - Vehicle lighting and highlights tuned per material
 - Textured shadows under most vehicles
 - A darker [shadow under CJ](docs/media/character_shadows.png) that follows his movements
-- The soft blur on that filter
+- A [softer edge on lamp posts and rooftops](docs/media/bilinear_blur.png) from the colour filter
+- Moon phases tied to the in-game date
 - The radiosity glow on bright surfaces
 - PS2 building lighting: stronger ambient light, softer baked light
 - Full, continuous foliage, palm fronds and power lines
@@ -109,6 +116,8 @@ The Xbox game still has the PS2 shadow textures and the code to project them ont
 </tr>
 </table>
 
+The patch also repairs [20 damaged icons](docs/media/radar_blips.png) on the minimap and pause map when the game loads the HUD. The texture files stay untouched.
+
 ## Install
 
 You need **your own** copy of GTA San Andreas, **USA** or **Europe**, either revision:
@@ -124,7 +133,7 @@ You need **your own** copy of GTA San Andreas, **USA** or **Europe**, either rev
 
 **With any xdelta GUI (easiest):**
 
-1. Unzip **`SA-PS2Atmosphere-v1.6.3.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases).
+1. Unzip **`SA-PS2Atmosphere-v1.7.0.zip`** from [Releases](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases).
 2. Open your xdelta patcher (Delta Patcher, xdelta UI, any of them) and pick the patch that matches your file:
 
    | Your file | Patch (in your version's folder: `GTA SA (USA) Rev 1`, `GTA SA (USA) Rev 0`, `GTA SA (Europe) Rev 1` or `GTA SA (Europe) Rev 0`) |
@@ -146,7 +155,7 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 
 The script identifies your original `default.xbe` by SHA1 and verifies the patched file's size and SHA1 before writing to the game. It saves a `.bak` first (a full copy for a disc image) and preserves any existing backup.
 
-Upgrading from v1.6.2 or earlier, including the withdrawn v1.5.1? Restore your original `default.xbe` or image before applying v1.6.3. See the [installation guide and checksums](release/README.md).
+Upgrading from v1.6.3 or earlier, including the withdrawn v1.5.1? Restore your original `default.xbe` or image before applying v1.7.0. See the [installation guide and checksums](release/README.md).
 
 > [!TIP]
 > Keep **Brightness** at its default. Saves remember their own brightness, so hit *restore defaults* in the Display menu once. The neutral gamma is calibrated for that setting.
@@ -157,9 +166,12 @@ Both USA revisions and both European revisions are supported. The European patch
 
 | Setup | What I tested |
 |---|---|
-| [xemu](https://xemu.app) and Xenia Edge with XeFu 1 | All four v1.6.3 executables with USA Rev 1 game data |
+| [xemu](https://xemu.app) and Xenia Edge with XeFu 1 | All four v1.7.0 executables with USA Rev 1 game data |
 | [xbased](https://github.com/crazyriddler/xbased) | USA Rev 1 gameplay with v1.6.3 |
-| Modded Xbox and RGH Xbox 360 with XeFu | Earlier versions ran on [real hardware](docs/media/real_hardware.jpg). I haven't retested v1.6.3 on either console. |
+| Original Xbox | USA Rev 0, moon phases, radar icons and blur |
+| Xbox 360 with XeFu | USA Rev 1, moon phases, radar icons and blur |
+
+Both European revisions were tested in emulation only for v1.7.0.
 
 An unmodified console won't boot the patched XBE. The installer checks the original executable against the four hashes above.
 
@@ -171,18 +183,18 @@ The patches change code and constants in place, so the XBE stays the same size. 
 
 ```mermaid
 flowchart LR
-    A["3D world"] --> B["Building pipe<br/>P4 · PS2 lighting<br/>P6b · PS2 alpha test"]
+    A["3D world<br/>P16 · moon phases"] --> B["Building pipe<br/>P4 · PS2 lighting<br/>P6b · PS2 alpha test"]
     A --> V["Vehicles<br/>P9 · hybrid reflections<br/>P14 · textured shadows<br/>P12 · stencil fallback"]
     V --> C
     B --> C["PostFX<br/>P2 · colour filter + soft blur"]
     C --> D["P3 · radiosity glow"]
-    D --> E["HUD"]
+    D --> E["HUD<br/>P15 · radar icons"]
     E --> F["Display<br/>P5 · neutral gamma"]
 ```
 
 | Patch | What it does | How I checked it |
 |---|---|---|
-| **P2** | PS2 colour-filter formula and its soft blur; also turns off the Xbox blur pass that washed it out (this supersedes the first version, P1) | 99 % of pixels within ±2 of the predicted PS2 result, in the booted game |
+| **P2** | PS2 colour filter with bilinear samples at +0.25 and +0.50 texel. Disables the original Xbox blur pass | [Compared edges and motion in xemu and XeFu](docs/findings.md#p2-bilinear-builds) |
 | **P2b** | Gives the blur a valid sample beyond the last row and column | Reproduced the border lines in xemu and checked the fix |
 | **P2c** | Copies the filtered frame before SpeedFX draws | High-speed blur kept its colour on Xbox 360 |
 | **P9** | Clamps negative diffuse light to zero so it cannot cancel ambient light and highlights. Keeps Xbox camera-space reflections | Isolated the reflection maps, specular highlights and diffuse lighting on a white Stretch in xemu |
@@ -191,14 +203,14 @@ flowchart LR
 | **P12** (#5, #6) | For vehicles that still use the Xbox stencil, shadows use 50/256 on bodywork and 224/256 on the road. Scenery stays at 50/256 | Checked the Vortex in xemu and Xenia Edge with XeFu 1, plus boats and trains in xemu |
 | **P13** | Limits the daylight riot fade to the PS2 minimum of 0.60 and preserves the second colour pass's alpha | Reproduced the blackout in v1.5 and v1.6, compared the fix with PS2 and checked it on XeFu 1 in Xenia Edge |
 | **P14** ([#8](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8)) | Projects the original shadow textures under cars, monster trucks, quads, trailers, bikes, helicopters and planes. Boats, trains, the Vortex and other unsupported classes keep P12 | Compared the Stretch in xemu and Xenia Edge with XeFu 1. [Routing and measurements](docs/findings.md#p14-routing) |
+| **P15** ([#7](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7)) | Repairs 52 blocks across 20 radar icons at HUD load | [Checked all 62 populated slots](docs/findings.md#p15-radar-blips) and both map views |
+| **P16** | Restores the [PS2 lunar cycle](docs/PLAN.md#p16-lunar-cycle) using Xbox textures | Tested all 12 month changes in xemu and XeFu on USA Rev 1 and checked [sniper input](docs/findings.md#p16-clock) |
 | **P3** | PS2 radiosity (the fixed-function path documented by SkyGfx), intensity calibrated against the PS2 | 100 % of pixels within ±2 of the model, in the booted game |
 | **P4** | PS2 building lighting on the building pipes only: baked light ×0.91 (the night set a further ×0.80), ambient ×1.8 | Fitted to paired PS2/Xbox captures, day and night |
 | **P5** | Default brightness becomes an identity gamma ramp, as on the PS2 | Noon frame colour error vs PS2: ΔE 5.7 → 1.0 |
 | **P6b** | Foliage drawn with PS2 alpha-test semantics (a dual pass) | Only alpha-tested textures change (1.7–3.9 % of pixels); opaque geometry is identical |
-| **P7** | Makes the PS2 `stream.ini` settings (blur offsets 8, radiosity on) the built-in defaults, so the stock `stream.ini` needs no edit. `pe_bRadiosity 0` still turns the glow off | Boots with the untouched `stream.ini`. The installer leaves that file alone |
+| **P7** | Sets the built-in `stream.ini` defaults. P2 uses fixed blur offsets. `pe_bRadiosity 0` still turns the glow off | Boots with the untouched `stream.ini`. The installer leaves that file alone |
 | **P8** | Europe only: drops the game's own EEPROM region check (`XGetGameRegion() == Europe`), so the Europe disc runs on any console | Tested in earlier releases on an NTSC console and in xemu with a North American EEPROM |
-
-**[v1.7.0 in development](docs/ROADMAP.md#v170-in-development).** On `master`, the [moon changes phase](docs/PLAN.md#p16-lunar-cycle) with the in-game date, as it does on PS2. You can still change its size by shooting it with the sniper rifle. The [radar fix](docs/findings.md#p15-radar-blips) repairs 20 icons on the minimap and pause map. Neither change is in the v1.6.3 download.
 
 See the [project plan](docs/PLAN.md), [lab notes](docs/findings.md) and [roadmap](docs/ROADMAP.md) for the research, test results and open questions.
 
@@ -208,7 +220,8 @@ See the [project plan](docs/PLAN.md), [lab notes](docs/findings.md) and [roadmap
 - Boats, trains and the Vortex retain the sharper Xbox stencil shadows.
 - Streets look slightly brighter at night. The Xbox tarmac texture is about 6% brighter than its PS2 counterpart.
 - I kept the Xbox grass after comparing it with the PS2 version.
-- Physical Xbox and Xbox 360 testing is still pending for v1.6.3.
+- Custom 16×16 DXT1 icons in the 20 repaired slots also receive the radar fix.
+- The softer filter reduces contrast in fine detail such as palm leaves.
 
 ## For tinkerers
 
@@ -225,10 +238,10 @@ No game data lives in this repo. Patch JSONs guard the original bytes with a SHA
 
 ### Patch pipeline
 
-**Development build with P15 and P16 (USA Rev 1).** Use the JSON files from the same checkout. P15 uses space freed by P3 and P16 uses space freed by P9. The game reads its original HUD and moon textures from disk. P15 also affects custom 16×16 DXT1 icons in the same 20 slots.
+**Build v1.7.0 (USA Rev 1).** Use the JSON files from the same checkout. P15 uses space freed by P3 and P16 uses space freed by P9. The game reads its original HUD and moon textures from disk. P15 also affects custom 16×16 DXT1 icons in the same 20 slots.
 
 ```sh
-py tools/xbe_patch.py work/xbox/default.xbe dist/default_dev.xbe \
+py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.7.0.xbe \
    patches/p2_filterblur.json patches/p2b_copy_border.json patches/p2c_speedfx.json \
    patches/p3_radiosity.json patches/p4_building_ambient.json \
    patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json \
@@ -236,45 +249,33 @@ py tools/xbe_patch.py work/xbox/default.xbe dist/default_dev.xbe \
    patches/p14_vehicle_projection.json patches/p15_radar_blips.json patches/p16_moon_phases.json
 ```
 
-Check the result against the [development XBE hashes](docs/findings.md#p16-builds). To regenerate the shared regions, run the P3, P9, P15 and P16 generators with the same revision flag.
-
-**Reproducing v1.6.3 (USA Rev 1).** Use the [v1.6.3 source tree](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/tree/v1.6.3) for this example and the release steps below. Leaving out P15 and P16 on `master` gives a different SHA-1 because the P3 and P9 patches are shorter.
-
-```sh
-py patches/p2_filterblur.py          # each generator assembles its patch (keystone) and writes the JSON
-py tools/xbe_patch.py work/xbox/default.xbe dist/default_v1.6.3.xbe \
-   patches/p2_filterblur.json patches/p2b_copy_border.json patches/p2c_speedfx.json \
-   patches/p3_radiosity.json patches/p4_building_ambient.json \
-   patches/p5_display_gamma.json patches/p6b_dualpass.json patches/p7_ini_defaults.json patches/p9_veh_reflections.json \
-   patches/p10_shadow_opacity.json patches/p11_bribe.json patches/p12_vehicle_shadows.json patches/p13_riot_lighting.json \
-   patches/p14_vehicle_projection.json
-```
+Check the result against the [v1.7.0 XBE hashes](release/README.md). To regenerate the shared regions, run the P3, P9, P15 and P16 generators with the same revision flag.
 
 For the other versions, run each generator with `--rev0` (USA Rev 0), `--eu1` or `--eu0` (Europe Rev 1 / Rev 0): it writes `patches/pN_*.rev0.json` / `.eu1.json` / `.eu0.json`, with every USA Rev 1 address mapped through `tools/rev0_map.py` (proven pairs cached in `patches/rev0_map.json` / `eu1_map.json` / `eu0_map.json`). Apply those to that version's `default.xbe` the same way.
 
 `xbe_patch.py` refuses a wrong input hash (a non-Rev 1 JSON names its input in `xbe_sha1`), targets in BSS, overlapping patches, any mismatch in the original bytes, and patches whose `requires` are missing. P6b, P11 and P13 need P2. P7 needs P2 and P3. Europe also applies `p8_eu_regionfree` (built with `--eu1` / `--eu0` only). Run `py <script> --selftest` on the tools and current generators except P8, which checks its inputs during generation.
 
-P14 requires P12. Both ship in every v1.6.3 build.
+P14 requires P12, P15 requires P3 and P16 requires P9. All six ship in every v1.7.0 build.
 
-### Building the v1.6.3 release
+### Building the v1.7.0 release
 
 Use the tagged source tree to build all four XBEs as described above. Use a clean staging directory and copy `release/README.md`, `release/install_instructions.txt`, `release/apply_patch.py` and `xdvdfs_extract.py` into it. Create the four subdirectories named in the install guide.
 
 Here is the USA Rev 1 example in Bash. Start with a stock game partition and a copy containing only the new XBE at the original offset. Repeat for each revision with its own paths, region and disc name.
 
 ```sh
-R=dist/SA-PS2Atmosphere-v1.6.3
+R=dist/SA-PS2Atmosphere-v1.7.0
 F="$R/GTA SA (USA) Rev 1"
-N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.6.3)"
-xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.6.3.xbe "$F/default.xbe.xdelta"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.3.xiso "$F/xiso.xdelta" --name "$N.xiso"
-py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.6.3.xiso "$F/iso.xdelta" --redump --name "$N.iso"
+N="Grand Theft Auto - San Andreas (USA) (En,Es) (Rev 1) (PS2 Atmosphere v1.7.0)"
+xdelta3 -e -9 -S none -A=default.xbe//default.xbe/ -s work/xbox/default.xbe dist/default_v1.7.0.xbe "$F/default.xbe.xdelta"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.7.0.xiso "$F/xiso.xdelta" --name "$N.xiso"
+py tools/iso_xdelta.py work/xbox/gtasa_stock.xiso work/xbox/gtasa_v1.7.0.xiso "$F/iso.xdelta" --redump --name "$N.iso"
 ```
 
 Decode every patch with `xdelta3 -d -s ORIGINAL PATCH OUTPUT`. Compare the entire output to the expected file and check the XBE hashes against `release/apply_patch.py`. Run `py release/apply_patch.py --selftest` before packaging.
 
 ```sh
-(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.6.3.zip SA-PS2Atmosphere-v1.6.3)
+(cd dist && py -m zipfile -c SA-PS2Atmosphere-v1.7.0.zip SA-PS2Atmosphere-v1.7.0)
 ```
 
 ### Tools
@@ -307,7 +308,7 @@ Decode every patch with `xdelta3 -d -s ORIGINAL PATCH OUTPUT`. Compare the entir
 - The [gta-reversed](https://github.com/gta-reversed/gta-reversed) team for mapping the engine.
 - [mkardi](https://github.com/mkardi) for spotting the [colour change at speed](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/3) and the [dim police bribe star](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/4), sharing [screenshots of the bodywork](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/6) and suggesting [softer vehicle shadows](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8).
 - [CHA0SHACKER](https://github.com/CHA0SHACKER) for the [border screenshots](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/2), suggesting [darker shadows](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/5), reporting [damaged radar icons](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7) and pointing out [sharp edges](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/8).
-- **NKane** for tracking down the Xbox 360 freeze in more missions and reporting the brown cast on white cars and the blackout during the Los Santos riots.
+- **NKane** for tracking down the Xbox 360 freeze in more missions and reporting the brown cast on white cars, the blackout during the Los Santos riots and jagged edges on Xbox.
 - [Rod-96](https://github.com/Rod-96) for the original [Xbox 360 freeze report](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/1).
 - The [xemu](https://xemu.app), [PCSX2](https://pcsx2.net), xbased and Xenia Edge teams for the emulators I used to test the patch.
 - [xdelta](https://github.com/jmacd/xdelta) for the patch format.

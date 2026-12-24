@@ -2,14 +2,13 @@
 
 This page tracks work towards the next release, shipped changes and testing gaps. See [the lab notes](findings.md) for test results and [the project plan](PLAN.md) for the original scope.
 
-## v1.7.0 in development
+## [v1.7.0](../release/README.md)
 
 - **[Radar blips](findings.md#p15-radar-blips) ([#7](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7)).** P15 repairs 52 damaged blocks in 20 minimap and pause map icons when the game loads the HUD.
 - **[PS2 lunar cycle](PLAN.md#p16-lunar-cycle).** P16 restores the changing moon using the original Xbox textures. The sniper rifle still cycles through eight sizes.
+- **[Colour filter](findings.md#p2-bilinear-builds).** P2 now samples at quarter- and half-texel offsets to soften jagged edges. Fine textures lose some contrast.
 
-Both changes are on `master`. The [combined builds](findings.md#p16-builds) ran on all four revisions in xemu and Xenia Edge with XeFu 1. Each run covered six dates at two moon sizes. The [clock and sniper checks](findings.md#p16-clock) used USA Rev 1.
-
-The current [v1.6.3 download](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.3) predates both changes.
+All four executables ran in xemu and Xenia Edge with XeFu 1. On USA Rev 1, both emulators passed all 12 month changes. The [hardware checks](findings.md#v170-hardware) covered all three changes on original Xbox (USA Rev 0) and Xbox 360 (USA Rev 1). Both European revisions have emulator coverage only.
 
 ## Shipped in [v1.6.3](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.3)
 
@@ -58,9 +57,7 @@ Hybrid vehicle reflections keep the Xbox camera response. P2b fixes the right an
 
 ## Testing gaps
 
-- **P15 and P16.** Check the radar icons and moon phases on original Xbox and Xbox 360 hardware. The emulator runs did not cover a change of month.
 - ~~**Xbox 360 (Aurora / backward compatibility).**~~ Done 2026-12-09 (v1.4): P4 rewritten in pure scalar SSE; tested on physical RGH Xbox 360 (XeFu 1) and Xenia Edge + XeFu 1 across *Ryder*, *Cleaning the Hood*, *Catalyst*, and *Robbing Uncle Sam* (Issue #1 resolved).
 - **Final missions.** Play through *Los Desperados* and *End of the Line* with a late-game save. The v1.6.1 checks activated the riots directly and tested the mission's darkness effect separately.
-- **Console coverage.** All four v1.6.3 executables ran in xemu and Xenia Edge with XeFu 1 on Vulkan, using USA Rev 1 game data. USA Rev 1 also passed a gameplay check in xbased. Physical Xbox and Xbox 360 results are from earlier builds.
 - **USA Rev 1 disc images.** Repeat the ISO and XISO decode checks on original images. The current method uses the original XBE and synthetic data elsewhere. USA Rev 0 and both European revisions use original disc images.
 - **GUI xdelta tools.** Delta Patcher and xdelta UI haven't been tested on the release patch.
