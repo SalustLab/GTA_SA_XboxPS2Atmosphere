@@ -167,7 +167,7 @@ Both USA revisions and both European revisions are supported. The European patch
 | Setup | What I tested |
 |---|---|
 | [xemu](https://xemu.app) and Xenia Edge with XeFu 1 | All four v1.7.0 executables with USA Rev 1 game data |
-| [xbased](https://github.com/crazyriddler/xbased) | USA Rev 1 gameplay with v1.6.3 |
+| [xbased](https://github.com/crazyriddler/xbased) | Rev 0 with v1.7.0 and USA Rev 1 with v1.6.3 |
 | Original Xbox | USA Rev 0, moon phases, radar icons and blur |
 | Xbox 360 with XeFu | USA Rev 1, moon phases, radar icons and blur |
 
