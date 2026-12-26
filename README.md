@@ -87,7 +87,7 @@ The moon changes with the in-game date, just as it does on PS2. These three shot
 
 Look at the tip of the pizza slice and the outline of the T-shirt in the top row. The patch repairs 20 icons on the minimap and pause map as the game loads them. The original texture files stay untouched.
 
-![Enlarged pause map in xemu with damaged radar blips in v1.6.3 on the left and the repaired icons in v1.7.0 on the right.](docs/media/radar_blips.png)
+![Enlarged pause map in xemu showing the original Xbox radar blips on the left and the repaired icons in v1.7.0 on the right.](docs/media/radar_blips.png)
 
 ## What changes, what stays
 
