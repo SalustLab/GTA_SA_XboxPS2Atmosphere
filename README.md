@@ -83,6 +83,12 @@ The moon changes with the in-game date, just as it does on PS2. These three shot
 
 ![The full moon on day 1 and opposite crescents on days 8 and 23 in xemu.](docs/media/moon_phases.png)
 
+### Radar blips
+
+Look at the tip of the pizza slice and the outline of the T-shirt in the top row. The patch repairs 20 icons on the minimap and pause map as the game loads them. The original texture files stay untouched.
+
+![Enlarged pause map in xemu with damaged radar blips in v1.6.3 on the left and the repaired icons in v1.7.0 on the right.](docs/media/radar_blips.png)
+
 ## What changes, what stays
 
 <table>
@@ -115,8 +121,6 @@ The moon changes with the in-game date, just as it does on PS2. These three shot
 </td>
 </tr>
 </table>
-
-The patch also repairs [20 damaged icons](docs/media/radar_blips.png) on the minimap and pause map when the game loads the HUD. The texture files stay untouched.
 
 ## Install
 
