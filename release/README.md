@@ -1,17 +1,19 @@
-# GTA San Andreas (Xbox) — PS2 Atmosphere v1.7.0
+# GTA San Andreas (Xbox) — PS2 Atmosphere v1.7.1
 
-The moon now changes phase with the in-game date. You can still shoot it with the sniper rifle to change its size. The colour filter softens jagged edges on objects such as lamp posts and rooftops.
+On bicycles and motorbikes, CJ, other riders and passengers no longer cast separate shadows. The bike keeps its shadow, just as on PS2. When you get off, your shadow returns straight away.
+
+The moon changes phase with the in-game date. You can still shoot it with the sniper rifle to change its size. The colour filter softens jagged edges on objects such as lamp posts and rooftops.
 
 The game repairs 20 icons on the minimap and pause map when it loads the HUD. If you use custom 16×16 DXT1 icons in those slots, the repair also affects them. The texture files on disc stay untouched.
 
-**Upgrading from v1.6.3 or earlier?** Restore the original `default.xbe` or disc image before applying v1.7.0. This package includes the previous fixes.
+**Upgrading from v1.7.0 or earlier?** Restore the original `default.xbe` or disc image before applying v1.7.1. This package includes the previous fixes.
 
 ## Other features
 
 - Soft-edged vehicle shadows from v1.6.3. Boats, trains and the Vortex keep their Xbox shadows.
 - The [Los Santos riots fix from v1.6.1](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.6.1) keeps the streets visible near the end of the story.
 - The v1.6.2 lighting fix for cars that looked almost black or brown on the side facing away from the sun.
-- Darker shadows under CJ and other pedestrians.
+- Darker shadows under CJ and other pedestrians on foot.
 - The bright yellow highlight on the police bribe star.
 - Xbox vehicle reflections with PS2 paint and highlight settings.
 - The PS2 colour filter, including the warm orange or green tint from `timecyc.dat`. The filter stays on during high-speed blur.
@@ -57,12 +59,12 @@ The disc patches require the Redump layout. We checked both formats against orig
 
 If you patched `default.xbe`, check its SHA1 before putting it back in the game folder.
 
-| Version | Patched `default.xbe` SHA1 for v1.7.0 |
+| Version | Patched `default.xbe` SHA1 for v1.7.1 |
 |---|---|
-| USA Rev 1 | `82BDD34782B8BF02F19B10A21FAC1BBF7EC3B4AD` |
-| USA Rev 0 | `44A8573C730C26CD0ED861F7C65157BA5BFB3E87` |
-| Europe Rev 1 | `69A134F4856391849B6A1B9F52F6076A401A5BA6` |
-| Europe Rev 0 | `99BEC074A679F957E0F7A13277E8F227C4A287DF` |
+| USA Rev 1 | `1C5D050121F28F3B0A9FC51B16CE5E939C2CF0B6` |
+| USA Rev 0 | `2E29E580CAC10C7BDE9ADE85A9EDE87E57CB2E9D` |
+| Europe Rev 1 | `B156F8D30FA3605598BD24749F86D935F3261D77` |
+| Europe Rev 0 | `81AE648723FBA1C91C9AF87A33AC2159329038B9` |
 
 A patched full ISO keeps its format. Convert it the way you usually do (Repackinator, extract-xiso, ...); xemu doesn't boot the full ISO directly, but it boots the patched XISO as is.
 
@@ -86,11 +88,11 @@ py apply_patch.py "D:\xemu\GTA San Andreas.iso"
 - **A folder:** `default.xbe` is patched and the original is kept as `default.xbe.bak`.
 - **An `.iso` / `.xiso`:** a full copy is saved as `<name>.iso.bak` first, so you need as much free space as the image takes. Then `default.xbe` is patched inside the image.
 
-The script selects the patch by the SHA1 of `default.xbe`. It verifies the patched XBE's size and SHA1 before writing to your game. It preserves any existing `.bak`. Running it again on v1.7.0 reports `already patched`.
+The script selects the patch by the SHA1 of `default.xbe`. It verifies the patched XBE's size and SHA1 before writing to your game. It preserves any existing `.bak`. Running it again on v1.7.1 reports `already patched`.
 
 ## Upgrading from an earlier version
 
-If you used the script, copy the original `default.xbe.bak` over `default.xbe`, or restore the matching `.iso.bak` or `.xiso.bak` for a disc image. Apply v1.7.0 once to that original. This also applies to the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
+If you used the script, copy the original `default.xbe.bak` over `default.xbe`, or restore the matching `.iso.bak` or `.xiso.bak` for a disc image. Apply v1.7.1 once to that original. This also applies to the withdrawn v1.5.1. If you used v1.0, you can leave its `stream.ini` entries in place.
 
 ## Options
 
@@ -108,6 +110,8 @@ Put the original `default.xbe` back: rename `default.xbe.bak` → `default.xbe`,
 ## Credits
 
 The PS2 rendering behaviour follows aap's [SkyGfx](https://github.com/aap/skygfx) research and the [gta-reversed](https://github.com/gta-reversed/gta-reversed) project. The Xbox patches are original x86 code.
+
+Thanks to [MrEWhite](https://github.com/MrEWhite) for the [screenshots of CJ on a bike](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/9).
 
 Thanks to CHA0SHACKER for reporting the [damaged radar icons](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7) and to NKane for pointing out the jagged edges.
 

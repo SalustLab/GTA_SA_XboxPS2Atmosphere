@@ -2,7 +2,12 @@
 
 This page tracks work towards the next release, shipped changes and testing gaps. See [the lab notes](findings.md) for test results and [the project plan](PLAN.md) for the original scope.
 
-## [v1.7.0](../release/README.md)
+## [v1.7.1](../release/README.md)
+
+- **[Rider shadows](findings.md#p17-rider-shadows) ([#9](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/9)).** P17 keeps the bike shadow and hides separate shadows for riders and passengers. The change takes effect immediately when mounting or dismounting.
+- **Testing.** All four executables ran in xemu and Xenia Edge with XeFu 1 using USA Rev 1 game data. The rider checks used USA Rev 1, including a passenger in xbased and a separate [Xbox 360 test](findings.md#v171-hardware). Testing on an original Xbox, forced dismounts and shadow map exhaustion remain open.
+
+## Shipped in [v1.7.0](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/releases/tag/v1.7.0)
 
 - **[Radar blips](findings.md#p15-radar-blips) ([#7](https://github.com/SalustLab/GTA_SA_XboxPS2Atmosphere/issues/7)).** P15 repairs 52 damaged blocks in 20 minimap and pause map icons when the game loads the HUD.
 - **[PS2 lunar cycle](PLAN.md#p16-lunar-cycle).** P16 restores the changing moon using the original Xbox textures. The sniper rifle still cycles through eight sizes.

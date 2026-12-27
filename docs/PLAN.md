@@ -4,7 +4,7 @@ Legend: **[C]** Confirmed (read from bytes/source), **[S]** Strongly inferred, *
 
 ## Current scope
 
-[v1.7.0](../release/README.md) includes P15 radar repairs, P16 moon phases and the revised [P2 bilinear blur](findings.md#p2-bilinear-builds) on all four revisions. Only `default.xbe` changes.
+[v1.7.1](../release/README.md) includes [P17 rider shadows](#p17-rider-shadows), P15 radar repairs, P16 moon phases and the revised [P2 bilinear blur](findings.md#p2-bilinear-builds) on all four revisions. Only `default.xbe` changes.
 
 **[C] P15 and P3 share the original radiosity function's space.** P3 ends immediately before `0x24E360` on USA Rev 1. P15 uses the next 390 bytes for code and data. The final 45 bytes before `0x24E513` retain their stock contents. Keep the two generators together when rebuilding. The [P15 lab notes](findings.md#p15-radar-blips) list the other revisions and the build hashes.
 
@@ -214,6 +214,12 @@ The guard checks dimensions and format. A custom 16×16 DXT1 texture in one of t
 The moon uses a single triangle fan. Stage 0 samples `coronamoon`. Stage 1 takes the colour from stage 0 and the alpha from `lunar`. The helper derives the mask coordinates from the clipped sprite and the day of the month. The same calculation works for all eight sizes. After drawing, it restores the previous texture, palette, stage states and vertex shader.
 
 See the [rendering notes](findings.md#p16-rendering), [combined build hashes](findings.md#p16-builds) and [clock and sniper checks](findings.md#p16-clock).
+
+### P17 rider shadows
+
+**[C]** [P17](../patches/p17_rider_shadows.py) skips the individual pedestrian shadow while a rider or passenger is on a motorbike or bicycle. P14 still draws the bike shadow. The in-vehicle flag gates the check, so a stale vehicle pointer after dismounting cannot hide CJ's shadow. As on PS2, states 58 and 61 remain eligible.
+
+The Xbox shadow manager keeps the rider's map current. Skipping only the draw avoids the 34 updates it took to retire the map in the first experiment. See the [PS2 comparison and frame traces](findings.md#p17-rider-shadows).
 
 ## 10. Shader modifications
 

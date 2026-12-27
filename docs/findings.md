@@ -2174,6 +2174,8 @@ paths at `0x174199` and `0x174200` open. The P17 tests below cover the
 fade and a pillion passenger. No packaged build, XeFu or hardware test
 for this first trial.
 
+<a id="p17-rider-shadows"></a>
+
 ## 2026-12-27 — P17 immediate rider shadows (issue #9)
 
 **[C] Cause and change.** The two-branch trial above stopped refreshing
@@ -2247,6 +2249,63 @@ Each P17 self-test passed. Applying P17 first or last gave identical
 | Europe Rev 1 | `b156f8d30fa3605598bd24749f86d935f3261d77` |
 | Europe Rev 0 | `81ae648723fba1c91c9af87a33ac2159329038b9` |
 
-**Limits.** The other three revisions have static coverage only. Forced
-dismounts, slot exhaustion and physical consoles remain untested.
-This is a development patch for v1.7.1.
+**[C] Release comparison, xemu, USA Rev 1.** At 08:00, we held the
+camera and CJ’s BMX in place. We switched the shadow submission code
+in memory from v1.7.0 to the v1.7.1 bytes and back. The rider entry
+went from 127 to absent and back to 127. The bike stayed at 127.
+The [comparison](media/rider_shadows.png) shows the first two states.
+
+<a id="v171-hardware"></a>
+
+## 2026-12-27 — v1.7.1 on Xbox 360 hardware (USA Rev 1)
+
+**[C]** The maintainer tested P17 on an Xbox 360 via backwards
+compatibility and reported no issues. The installed USA Rev 1 XBE
+(Title ID `545400A3`) matched the build from `71b9ed7` on FTP readback
+(SHA-1 `1c5d050121f28f3b0a9fc51b16ce5e939c2cf0b6`). It retained the
+original Stretch cheat. The passenger test above took place in xbased.
+
+**[C] Emulator checks on the other three revisions.** USA Rev 0 and
+both European executables reached the opening alley in xemu and Xenia
+Edge 20261207.1 with XeFu 1 on Vulkan. All three used USA Rev 1 game
+data. Both P17 edits matched the release executables in memory. The
+first USA Rev 0 XeFu run checked the frame counter during loading. A
+second run waited for the game to start and reached the alley. The
+first Europe Rev 0 xemu session lost its debugger connection during
+loading. The repeat used the same XBE.
+
+**Limits.** The rider and passenger tests used USA Rev 1. The other
+revisions received startup checks only in emulation. Forced dismounts,
+shadow map slot exhaustion and original Xbox hardware remain untested
+for P17.
+
+<a id="v171-package"></a>
+
+## 2026-12-27 — v1.7.1 package verification
+
+**[C]** All 76 self-test runs passed. Each executable matches the
+corresponding P17 development build above. Only the two P17 edits
+differ from v1.7.0. The USA Rev 1 executable matches the Xbox 360
+readback, including the original Stretch cheat.
+
+| Revision | XBE | XISO and full ISO |
+|---|---|---|
+| USA Rev 1 | Original | Original XBE with synthetic data elsewhere |
+| USA Rev 0 | Original | Original disc and its game partition |
+| Europe Rev 1 | Original | Original disc and its game partition |
+| Europe Rev 0 | Original | Original disc and its game partition |
+
+All 12 patches decoded with xdelta3. Each output matched the expected
+file byte for byte. Only `default.xbe` changed. For USA Rev 1 the test
+also reproduced the v1.7.0 ISO and XISO patches exactly. An original
+USA Rev 1 disc image remains unverified.
+
+The ZIP contains 12 patches, two Python files and two guides. On all
+four revisions the installer preserved existing backups, recognised a
+second run and refused older builds, unknown inputs and mismatched
+patches. Restoring the original allowed an upgrade from v1.7.0 and a
+rollback. Small XDVDFS fixtures covered in-place ISO and XISO installation.
+
+**Archive SHA-256** for `SA-PS2Atmosphere-v1.7.1.zip`
+
+`7f8b74c69f6abaa1ab715af3e00d6df629ae8c69679fc740bb9895e5b7e4d067`
