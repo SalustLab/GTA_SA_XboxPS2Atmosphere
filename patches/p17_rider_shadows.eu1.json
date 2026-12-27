@@ -1,0 +1,18 @@
+{
+  "xbe_sha1": "f0ed7d693c5b9b579ffef38cf40ae0efae6a71d3",
+  "name": "P17 Rider shadows",
+  "patches": [
+    {
+      "va": "0x251abf",
+      "orig_sha1": "f5f58245afc4673aa12cc9688f5a5ec373c8020d",
+      "new": "754a",
+      "note": "Keep non-pedestrians on the camera path"
+    },
+    {
+      "va": "0x251ad6",
+      "orig_sha1": "30945288a5f28a61bf7d6349be6374c7f6149194",
+      "new": "f6826d04000001742c8b823005000083f83a742183f83d741c8b828c05000085c074128b809405000083e80983f8010f8627020000a144456c0085c0740583c030eb05b834456c00f30f1045ecf30f5c4004f30f59c0f30f104de8f30f5c08f30f59c9f30f58c19090",
+      "note": "Skip rider submissions on bikes and bicycles"
+    }
+  ]
+}

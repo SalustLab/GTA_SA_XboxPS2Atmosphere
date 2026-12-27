@@ -2116,3 +2116,137 @@ small XDVDFS fixtures covered in-place ISO and XISO installation.
 **Archive SHA-256** for `SA-PS2Atmosphere-v1.7.0.zip`
 
 `6fe1e71e0b180c81b902b23bd4b42b6de92378583d9dd7c58c086e682cc5c579`
+
+## 2026-12-27 — Rider shadows on bicycles and motorbikes (issue #9)
+
+**[C] PS2 USA v1.03, PCSX2.** The pedestrian draw path calls EE
+`0x115190` at `0x19A978`. After the visibility test, `0x1151AC` checks
+bit 0 of ped +0x4A5. When set, only states 58 and 61 at +0x568 can
+continue to the strength check and the call to `0x115200`. This test
+precedes the player check at `0x115320`. It reads neither the vehicle
+class nor the seat. A vehicle pointer alone is insufficient. After CJ
+dismounted, +0x5CC still pointed to the bike and the flag had cleared.
+
+**[C] Live observations.** Recorded the dynamic queue before drawing,
+checked static projections separately and traced the queue count across
+the PS2 pedestrian call. Riding state was 50. The Xbox reference was
+v1.7.0 USA Rev 1 in xemu. All experimental changes were in guest RAM.
+
+| Case | PS2 | Xbox v1.7.0 → test → restored |
+|---|---|---|
+| CJ on BMX 481 and NRG-500 522, 08:00 | Pedestrian shadow on foot, absent while riding, back on foot | For each vehicle, rider submissions 1 → 0 → 1. The bike projection stayed at 127 |
+| Police officer 284 driving 523 | No pedestrian submission from the driver | Driver intensity 105 → absent → 105. The motorbike and CJ on foot stayed at 236 |
+| Sweet & Kendl, NPCs 290, 292 and 299 on BMXs | No rider submissions. Four bike projections and CJ on foot | All three rider maps released and recovered. Two visible queue entries → zero → two. Four bike projections and CJ on foot stayed at 126 |
+
+**[C] Controls.** Bypassing the PS2 in-vehicle rejection in the mission
+added pedestrian entries for 290 and 299. Restoring it removed both.
+Substituting only the state read at `0x1151BC` admitted the same two at
+58 and 61, and neither at 0, 50 or 59. Model 292 did not submit even
+with the rejection bypassed. These were directed state tests.
+
+**[C] Xbox cause and trial.** The high-quality pedestrian path tests
+the in-vehicle flag at `0x174168` (ped +0x46D bit 0), follows +0x58C
+and reads vehicle class +0x594. Classes 10, 9 and 2 explicitly restore
+shadow eligibility. For 10 and 9 only, redirecting the two short
+conditional branches past the assignment left the flag clear. This
+changes two displacement bytes. It preserves the quad branch, the
+separate task checks, P10 and P14. The manager at `0x250501` then
+retires the unrefreshed map by three points per update. During BMX
+mounting the first flagged sample had weight 97 and the 34th had no
+map. On dismount the first unflagged sample had weight 3 and the map
+returned to 100. PS2 gates submissions immediately.
+
+**[C] Static mapping.** `Map.port` resolved the sites from stock images.
+The two branches were unchanged in all four v1.7.0 executables. Addresses
+refer to instruction starts.
+
+| Revision | Bicycle branch | Motorbike branch | Current target | Trial target |
+|---|---|---|---|---|
+| USA Rev 1 | `0x174187` | `0x17418C` | `0x174193` | `0x174197` |
+| USA Rev 0 | `0x174097` | `0x17409C` | `0x1740A3` | `0x1740A7` |
+| Europe Rev 1 | `0x1740B1` | `0x1740B6` | `0x1740BD` | `0x1740C1` |
+| Europe Rev 0 | `0x174060` | `0x174065` | `0x17406C` | `0x174070` |
+
+**[S]** A pillion passenger with the same flag should follow the same
+rule. Traffic sampling found car passengers only. The first trial left
+the passenger case, forced dismounts and the separate task and override
+paths at `0x174199` and `0x174200` open. The P17 tests below cover the
+fade and a pillion passenger. No packaged build, XeFu or hardware test
+for this first trial.
+
+## 2026-12-27 — P17 immediate rider shadows (issue #9)
+
+**[C] Cause and change.** The two-branch trial above stopped refreshing
+the map and triggered the Xbox manager's 34-update fade. P17 leaves the
+manager and the original refresh decisions intact. It skips the
+individual shadow submission in `0x251B6B` while the pedestrian is riding.
+The map can still occupy a slot, just as in v1.7.0. P14 continues to
+project the vehicle shadow.
+
+In USA Rev 1 the type branch at `0x251BA2` sends non-pedestrians straight
+to the new camera block. After the bone lookup, `0x251BB9` checks the
+in-vehicle bit, state at +0x530, vehicle pointer and class. Classes 9
+and 10 return through `0x251E15` unless the state is 58 or 61. The code
+fits by loading the camera position once and squaring each XY difference
+with scalar SSE. The matrix fallback and stock distance comparison at
+`0x251C22` remain in effect. The two edits cover 107 bytes in place.
+
+**[C] xemu, USA Rev 1.** Captured 106 consecutive draws per transition
+at `0x252041` with the clock set to 08:00. In the first trial CJ still
+submitted at 123 on the first mounted frame and at 3 on the first frame
+back on foot. The same regression check passed with P17 on the BMX and
+NRG-500. Frame indices below start at zero in each trace.
+
+| Vehicle | First mounted frame | First frame back on foot | Rider intensity at each change |
+|---|---:|---:|---|
+| BMX 481 | 60 | 18 | 127 → absent, absent → 127 |
+| NRG-500 522 | 59 | 30 | 127 → absent, absent → 127 |
+
+The bike projection remained at 127 while CJ was mounted. The brief dip
+in map weight before mounting (100 → 82 → 100 on the BMX) also occurred
+in the earlier trial, while the in-vehicle bit was still clear. In
+*Sweet & Kendl* we followed the four bikes across both shadow queues.
+Models 290, 292 and 299 kept their maps but made no separate submission
+while mounted. CJ retained his on-foot shadow. Directed substitutions
+limited to the submission call kept states 58 and 61 eligible and
+preserved classes 1, 2 and 11.
+
+**[C] Xenia Edge 20261207.1, Vulkan, XeFu 1, USA Rev 1.** Two boots of
+the unmodified P17 development build reached the alley BMX. Sampled
+the live queue against the game frame counter at `0x56B994`. The first
+mounted frames (698 and 719) had the bike at 127 and no CJ entry. The
+first frames back on foot (763 and 974) restored CJ at 127. Map weight
+was 100 on both sides of each switch. These measurements used live
+polling. Input retries preceded the second dismount.
+
+**[C] XeFu motorbike control.** The emulator could not read the spawn
+operand during live setup and three visits to parking locations yielded
+no usable motorbike. A separate diagnostic XBE changed only the Stretch
+cheat's model argument at `0x3A2FC` from 409 to 522. P17 matched the
+development build in memory before and after the ride. The 140-frame
+mount trace switched at frame 1103 (127 → absent) and the 139-frame
+dismount trace at 1279 (absent → 127). Both the BMX and NRG-500 retained
+their own projection at 127. The diagnostic XBE is for testing only.
+
+**[C] Pillion passenger, xbased, USA Rev 1.** The maintainer rode a
+PCJ-600 with a passenger and confirmed visually that P17 suppressed the
+separate rider and passenger shadows while keeping the motorbike shadow.
+This was a visual check during the ride. No frame timings were recorded
+for the passenger. The test XBE differed from the P17 development build
+only in the Stretch cheat's model argument at `0x3A2FC` (409 to 461).
+P17 itself leaves the cheat unchanged.
+
+**[C] Offline checks.** Rebuilt the four v1.7.0 baselines byte for byte.
+Each P17 self-test passed. Applying P17 first or last gave identical
+4,018,176-byte outputs with all v1.7.0 patches included.
+
+| Revision | P17 development XBE SHA-1 |
+|---|---|
+| USA Rev 1 | `1c5d050121f28f3b0a9fc51b16ce5e939c2cf0b6` |
+| USA Rev 0 | `2e29e580cac10c7bde9ade85a9ede87e57cb2e9d` |
+| Europe Rev 1 | `b156f8d30fa3605598bd24749f86d935f3261d77` |
+| Europe Rev 0 | `81ae648723fba1c91c9af87a33ac2159329038b9` |
+
+**Limits.** The other three revisions have static coverage only. Forced
+dismounts, slot exhaustion and physical consoles remain untested.
+This is a development patch for v1.7.1.
